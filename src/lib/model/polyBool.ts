@@ -8,6 +8,7 @@
  * viñetas no pueden tener agujeros.
  */
 import type { Pt } from './types';
+import { pointInPoly } from './geometry';
 
 export type BoolOp = 'union' | 'intersect' | 'difference';
 
@@ -50,16 +51,6 @@ export function clean(p: Pt[], eps = 1e-6): Pt[] {
     }
   }
   return pts;
-}
-
-export function pointInPoly(p: Pt, poly: Pt[]): boolean {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const a = poly[i];
-    const b = poly[j];
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
-  }
-  return inside;
 }
 
 function distToSeg(p: Pt, a: Pt, b: Pt): number {

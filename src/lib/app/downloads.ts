@@ -22,6 +22,7 @@
  * - También se admite una lista directa `[ {…}, {…} ]`.
  */
 import { asLocalized, type Localized } from './notices';
+import { isRecord } from './json';
 
 export interface DownloadOption {
   id: string;
@@ -34,8 +35,6 @@ export interface DownloadOption {
   /** ¿Está en el mismo sitio (se puede comprobar que existe)? */
   local: boolean;
 }
-
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
  * Resuelve un nombre de archivo respecto a la dirección del .json. Solo admite http(s):

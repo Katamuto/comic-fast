@@ -101,30 +101,19 @@ diálogos y archivos nativos dentro de Tauri y descargas/`<input type=file>` en 
 
 La idea central: **el documento es solo datos** y todo lo demás lo deriva.
 
+Resumen (el mapa completo, carpeta por carpeta, está en [docs/16-estructura.md](docs/16-estructura.md)):
+
 ```
 src/lib/
-  model/        Datos y lógica pura
-    types.ts      Documento → Páginas → Objetos (panel con capas, image, balloon, text, pattern)
-    store.svelte.ts  Estado del editor (runes) y todas las operaciones
-    history.ts    Deshacer/rehacer con el patrón Command (TypeScript puro, con pruebas)
-    geometry.ts   Rotación y redimensionado (puro, con pruebas)
-    panelGeometry.ts  Polígonos, vértices y capas de viñeta (puro, con pruebas)
-  render/       Cómo se dibuja cada cosa
-    balloon.ts, patterns.ts, textures.ts, paint.ts, panelShape.ts, textLayout.ts   Geometría, texturas y rellenos (puros, con pruebas)
-    fonts.svelte.ts                           Carga de fuentes
-  components/   Interfaz Svelte
-    PageContent.svelte   ← EL ÚNICO renderizador: lo usan el lienzo, las miniaturas y la exportación
-    objects/             Una vista por tipo de objeto (PanelView, LayerView, PaintFill…)
-    Toolbar.svelte       Barra lateral de herramientas
-    Canvas.svelte        Interacción: selección, arrastre, tiradores, zoom, drag & drop
-  resources/registry.ts  Pestañas del panel derecho como datos
-  app/actions.ts         Menús y atajos desde una sola lista de acciones
-  io/            Archivos
-    cfast.ts      Formato de proyecto (ZIP: project.json + assets/)
-    pdf.ts        Escritor de PDF propio (sin dependencias)
-    render.ts     Rasterizado: monta PageContent → SVG → canvas
-    platform.ts   Tauri o navegador
-src-tauri/      Rust: solo abre la ventana y registra los plugins de diálogo y archivos
+  model/        Datos y lógica pura; store.svelte.ts es el estado y las operaciones
+  render/       Cómo se dibuja cada cosa (globos, tramas, texto, efectos)
+  components/   Interfaz Svelte: canvas/ shell/ panels/ dialogs/ fields/ ui/
+  app/          Preferencias, acciones (menús y atajos), avisos y descargas
+  io/           Proyecto .cfast, exportación (PNG/PDF/CMYK/TIFF/CBZ) y plataforma
+  resources/    Contenido del panel derecho (globos, tramas, stock)
+  imageedit/    Editor de imágenes
+  i18n/         Traducciones
+src-tauri/      Rust: ventana, plugins y apertura de .cfast
 ```
 
 ### Cómo ampliarlo
@@ -133,7 +122,7 @@ src-tauri/      Rust: solo abre la ventana y registra los plugins de diálogo y 
 |---|---|
 | Un globo, trama, plantilla de página u onomatopeya nueva | Añadir un ítem a `resources/registry.ts` |
 | Un comando de menú o atajo nuevo | Añadir una acción en `app/actions.ts` y listarla en un menú |
-| Un tipo de objeto nuevo (p. ej. flechas) | Tipo en `model/types.ts` → vista en `components/objects/` → rama en `ObjectView.svelte` → campos en `Inspector.svelte` |
+| Un tipo de objeto nuevo (p. ej. flechas) | Tipo en `model/types.ts` → vista en `components/canvas/objects/` → rama en `ObjectView.svelte` → campos en `Inspector.svelte` |
 | Una operación nueva que se pueda deshacer | Método en `store.svelte.ts` que use `history.run(...)` |
 | Cambiar el formato de archivo | Subir `FORMAT_VERSION` y añadir un paso en `migrate()` de `io/cfast.ts` |
 

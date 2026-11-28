@@ -1,3 +1,6 @@
+/**
+ * Generador de identificadores únicos de objetos, capas y recursos.
+ */
 let counter = 0;
 
 /** Identificador corto y único dentro de un proyecto. */

@@ -1,37 +1,19 @@
-# MIT License with User Content Protection
+# Terms of Service (EULA)
 
-**Copyright (c) 2026 Camilo Sierra (Katamuto the Dog)**
+## Placeholder text
+This is sample text. Replace it with the final Comic Fast terms of service.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+## 1. License
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. A personal, non-exclusive, non-transferable license is granted to use the application.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+## 2. User content
+Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Images and projects created with the application belong to their author and stay on their computer.
 
----
+## 3. Fonts and third-party content
+The application lets you import your own fonts and images. You are solely responsible for checking that their license allows you to use and distribute them (for example, when including them in a project you share or in pages you export). Comic Fast does not verify licenses.
 
-## CLAUSES AND CLARIFICATIONS REGARDING CONTENT AND FONTS
+## 4. No warranty
+Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris. The application is provided “as is”, without warranties of any kind.
 
-### 1. Ownership of User-Created Content
-This license applies exclusively to the Software source code, binaries, and interface design. 
-Users retain full and exclusive intellectual property rights and copyright over all content, stories, comics, illustrations, graphics, texts, and exported files created using Comic Fast. The author/developer of this Software claims no ownership, rights, or royalties over user-generated projects.
-
-### 2. Third-Party Fonts and Assets
-Comic Fast allows users to import external fonts, graphics, and resources. Users are solely responsible for ensuring that they have the proper rights and licenses to use and distribute any third-party assets imported into or exported from the Software. The developers of Comic Fast do not verify or enforce external asset licenses.
-
-### 3. Voluntary Contributions
-Voluntary donations or contributions made to the author do not grant any special rights, permissions, or ownership over the Software or its future development.
-
----
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+## 5. Contact
+Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.

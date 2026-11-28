@@ -17,6 +17,7 @@
  *   Puntos.svg     → sin código = tileable
  */
 import type { Names } from '../i18n/core';
+import { cleanName, naturalCompare } from './names';
 
 export interface SvgPattern {
   /** Nombre sin código ni extensión: es lo que se guarda en el proyecto (`kind`). */
@@ -48,18 +49,6 @@ export const IMAGE_TEXTURES = new Map<string, ImageTexture>();
 
 /** Prefijo de las texturas de imagen en `PatternKind`. */
 export const IMG_PREFIX = 'img:';
-
-const natural = (a: string, b: string) => a.localeCompare(b, 'es', { numeric: true, sensitivity: 'base' });
-
-/** «03-puntos_grandes» → «Puntos grandes». */
-export function prettyName(raw: string): string {
-  const s = raw
-    .replace(/^\d+[-_. ]+/, '')
-    .replace(/[_-]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : raw;
-}
 
 /** Separa el código del nombre: «t_dots.svg» → { tileable: true, id: 'dots' }. */
 export function parsePatternName(fileName: string): { id: string; tileable: boolean } {
@@ -133,13 +122,13 @@ export function patternFromFile(path: string, text: string, names?: Names): SvgP
   const parsed = parseSvg(text);
   if (!parsed) return null;
   const { id, tileable } = parsePatternName(path);
-  return { id, label: prettyName(id), names, tileable, ...parsed };
+  return { id, label: cleanName(id), names, tileable, ...parsed };
 }
 
 /** Id y nombre de una textura de imagen a partir de su archivo. */
 export function textureFromFile(path: string, url: string, names?: Names): ImageTexture {
   const id = path.split('/').pop()!.replace(/\.[a-z0-9]+$/i, '');
-  return { id, label: prettyName(id), names, url, w: 256, h: 256 };
+  return { id, label: cleanName(id), names, url, w: 256, h: 256 };
 }
 
 export function registerPattern(p: SvgPattern): void {
@@ -154,5 +143,5 @@ export function clearLibrary(): void {
 }
 
 /** Tramas SVG ordenadas por id (orden natural). */
-export const listSvgPatterns = (): SvgPattern[] => [...SVG_PATTERNS.values()].sort((a, b) => natural(a.id, b.id));
-export const listImageTextures = (): ImageTexture[] => [...IMAGE_TEXTURES.values()].sort((a, b) => natural(a.id, b.id));
+export const listSvgPatterns = (): SvgPattern[] => [...SVG_PATTERNS.values()].sort((a, b) => naturalCompare(a.id, b.id));
+export const listImageTextures = (): ImageTexture[] => [...IMAGE_TEXTURES.values()].sort((a, b) => naturalCompare(a.id, b.id));

@@ -111,12 +111,12 @@ Atajos de plantilla que verás: `onclick={fn}` (evento), `class:activo={cond}` (
 `bind:this={elemento}` (referencia al nodo DOM), `{#snippet}` (no se usa aquí).
 
 **SVG:** el lienzo es SVG (dibujo vectorial declarativo: `<rect>`, `<path>`, `<image>`, `<g transform>`…).
-Un componente cuyo elemento raíz es SVG necesita `<svelte:options namespace="svg" />` arriba (ya está en todos los de `components/objects/`).
+Un componente cuyo elemento raíz es SVG necesita `<svelte:options namespace="svg" />` arriba (ya está en todos los de `components/canvas/objects/`).
 
 **Archivos `.svelte.ts`:** los runes también funcionan en `.ts` si el nombre termina en `.svelte.ts`. Por eso `store.svelte.ts`
 puede tener estado reactivo fuera de un componente.
 
-**Dónde se ve:** `Inspector.svelte` (formularios), `Toolbar.svelte` (lista → botones), `components/objects/PanelView.svelte` (SVG).
+**Dónde se ve:** `Inspector.svelte` (formularios), `Toolbar.svelte` (lista → botones), `components/canvas/objects/PanelView.svelte` (SVG).
 
 ## 4. Vite
 

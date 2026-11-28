@@ -1,3 +1,6 @@
+/**
+ * Valores por defecto y fábricas del documento: tamaños de página predefinidos, página/estilo/documento nuevos y constructores de objetos (viñeta, globo, texto…).
+ */
 import type {
   BalloonObj,
   Box,

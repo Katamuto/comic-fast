@@ -1,3 +1,6 @@
+/**
+ * Catálogo unificado de tramas y texturas (procedurales, SVG de carpeta, imágenes) y su clasificación para dibujarlas.
+ */
 import type { Names } from '../i18n/core';
 import type { PatternKind } from '../model/types';
 import { IMAGE_TEXTURES, IMG_PREFIX, SVG_PATTERNS, listImageTextures, listSvgPatterns } from '../resources/patternLib';
@@ -49,11 +52,6 @@ export function patternClass(kind: PatternKind): PatternClass {
   const svg = SVG_PATTERNS.get(kind);
   if (!svg) return 'none';
   return svg.tileable ? 'tile' : 'figure';
-}
-
-export function isTiled(kind: PatternKind): boolean {
-  const c = patternClass(kind);
-  return c === 'tile' || c === 'image';
 }
 
 /** Información de una trama o textura (o undefined si ya no existe el archivo). */

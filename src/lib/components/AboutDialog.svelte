@@ -62,11 +62,6 @@
     color: var(--muted);
     font-size: 0.9231rem;
   }
-  ul {
-    padding-left: 1.3846rem;
-    line-height: 1.7;
-    color: var(--muted);
-  }
   button {
     margin-top: 0.6154rem;
     padding: 0.4615rem 1.2308rem;

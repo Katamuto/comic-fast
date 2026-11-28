@@ -1,3 +1,6 @@
+/**
+ * Ajuste del texto de globos y cuadros de texto a su región: mide con un canvas y busca el mayor tamaño que cabe.
+ */
 import type { BalloonObj, Box, TextObj } from '../model/types';
 import { balloonGeometry } from './balloon';
 import { DEFAULT_TEXT_MARGIN, fitContourText } from './contourText';

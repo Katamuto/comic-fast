@@ -1,3 +1,6 @@
+/**
+ * Punto de entrada: aplica tema e idioma antes de montar para evitar parpadeos y arranca <App/>.
+ */
 import './app.css';
 import { mount } from 'svelte';
 import App from './App.svelte';

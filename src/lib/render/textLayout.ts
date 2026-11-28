@@ -1,3 +1,6 @@
+/**
+ * Maquetación de texto sin DOM: fuentes CSS, medición, saltos de línea, justificado y ajuste de tamaño (fitText).
+ */
 import type { TextStyle } from '../model/types';
 import type { RichWrap, Seg } from './richText';
 

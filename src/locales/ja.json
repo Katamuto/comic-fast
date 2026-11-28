@@ -183,7 +183,6 @@
   "insp.multiHint": "{n} 個のオブジェクトを選択中。まとめて移動、複製、並べ替え、削除できます。",
   "insp.page": "ページ {n}",
   "insp.pageBg": "ページの背景",
-  "insp.pageHint": "{w} × {h} px。サイズは「ページ」メニューで変更できます。",
   "layer.title": "レイヤー（{n}）",
   "layer.image": "画像",
   "layer.pattern": "トーン",
@@ -336,9 +335,6 @@
   "status.cantLoad": "「{name}」を読み込めませんでした",
   "status.cantRead": "「{name}」を読み取れませんでした",
   "status.exported": "{name} を書き出しました",
-  "status.exportingPage": "ページを書き出し中…",
-  "status.exportingPdf": "PDF を書き出し中… {d}/{total}",
-  "status.exportingCbz": "CBZ を書き出し中… {d}/{total}",
   "status.imported": "{n} 枚の画像を読み込みました",
   "status.locked": "オブジェクトはロックされています（Ctrl+L で解除）",
   "status.lockedNoDelete": "ロックされたオブジェクトは削除できません。先にロックを解除してください（Ctrl+L）",
@@ -797,5 +793,7 @@
   "status.gutters": "{n} 個のコマの余白をそろえました",
   "status.guttersNone": "そろえる余白はありません（すでに標準です）",
   "grid.fit": "グリッドを縦に伸ばして余白にぴったり合わせる（セルは正方形でなくなります）",
-  "spread.noPartner": "このページには見開きの相手がありません（例：ブックの1ページ目）。別のページを選んでください"
+  "spread.noPartner": "このページには見開きの相手がありません（例：ブックの1ページ目）。別のページを選んでください",
+  "export.failedTitle": "{n} ページを描画できず、白紙で書き出しました：",
+  "export.pageFailed": "• ページ {n}：{why}"
 }

@@ -415,17 +415,3 @@ export interface Change {
   before: Patch;
   after: Patch;
 }
-
-export const OBJECT_LABELS: Record<ObjectType, string> = {
-  panel: 'Viñeta',
-  image: 'Imagen',
-  balloon: 'Globo',
-  text: 'Texto',
-  pattern: 'Trama'
-};
-
-export const LAYER_LABELS: Record<PanelLayer['type'], string> = {
-  image: 'Imagen',
-  pattern: 'Trama',
-  gradient: 'Degradado'
-};

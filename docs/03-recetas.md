@@ -22,7 +22,7 @@ Aparece solo en la pestaña **Globos**, con su miniatura.
 ## Añadir una trama o textura nueva
 1. `types.ts`: añade el nombre a `PatternKind` (p. ej. `'waves'`).
 2. `render/patterns.ts`: añádela a `PATTERNS` (o a `TEXTURES`). Si es de mosaico, dale tamaño en `tileSize`.
-3. `components/objects/PaintFill.svelte`: añade su dibujo (una rama `{:else if kind === 'waves'}` dentro del `<pattern>`).
+3. `components/canvas/objects/PaintFill.svelte`: añade su dibujo (una rama `{:else if kind === 'waves'}` dentro del `<pattern>`).
 Aparece sola en las pestañas, en el Inspector y en el selector de capas.
 
 ## Añadir un degradado predefinido
@@ -55,20 +55,20 @@ Los puntos son fracciones (0–1) de la caja.
    (el segundo valor es el nombre de un icono de `Icon.svelte`; añade uno nuevo allí si hace falta).
 
 ## Añadir un icono
-`components/Icon.svelte`: añade una entrada a `ICONS` con el marcado SVG (viewBox 24×24, trazo `currentColor`).
+`components/ui/Icon.svelte`: añade una entrada a `ICONS` con el marcado SVG (viewBox 24×24, trazo `currentColor`).
 
 ## Añadir una propiedad a un objeto (ejemplo: `opacity` a las viñetas)
 1. `model/types.ts`: `opacity: number;` en `PanelObj`.
 2. `model/defaults.ts`: valor por defecto en `panel()` (`opacity: 1`).
 3. `io/cfast.ts`: **sube `FORMAT_VERSION`** y en `migrate()` pon `o.opacity = 1` a las viñetas antiguas.
-4. `components/objects/PanelView.svelte`: úsala (`<g opacity={obj.opacity}>`).
-5. `components/Inspector.svelte`: añade un `<RangeField … onchange={(v) => set({ opacity: v }, 'opacity')} />`.
+4. `components/canvas/objects/PanelView.svelte`: úsala (`<g opacity={obj.opacity}>`).
+5. `components/panels/Inspector.svelte`: añade un `<RangeField … onchange={(v) => set({ opacity: v }, 'opacity')} />`.
 6. Si es una medida en píxeles, añádela a `SCALED_KEYS` en `model/scale.ts` para que cambie con el tamaño de página.
 
 ## Añadir un tipo de objeto nuevo (ejemplo: una flecha)
 1. `types.ts`: interfaz `ArrowObj extends Base`, añádela a la unión `PageObject` y a `OBJECT_LABELS`.
 2. `defaults.ts`: fábrica `arrow()`.
-3. `components/objects/ArrowView.svelte` (con `<svelte:options namespace="svg" />`) y una rama en `ObjectView.svelte`.
+3. `components/canvas/objects/ArrowView.svelte` (con `<svelte:options namespace="svg" />`) y una rama en `ObjectView.svelte`.
 4. `Inspector.svelte`: una rama `{:else if o.type === 'arrow'}` con sus campos.
 5. `registry.ts`: un ítem en alguna pestaña que construya el objeto.
 6. Subir `FORMAT_VERSION` solo si cambias objetos existentes (los tipos nuevos no rompen proyectos viejos).
@@ -103,7 +103,7 @@ Sustituye `src/assets/logo.png` (grande, Acerca de) y `logo-sm.png` (alto ~96 px
 
 | Síntoma | Mira |
 |---|---|
-| Algo no se dibuja | La vista en `components/objects/`; los `id` SVG (¿llevan `scope`?) |
+| Algo no se dibuja | La vista en `components/canvas/objects/`; los `id` SVG (¿llevan `scope`?) |
 | Algo se dibuja en el lienzo pero no al exportar | `io/render.ts` (recursos externos al SVG: imágenes y fuentes se incrustan ahí) |
 | Un gesto no se deshace | ¿pasa por `editor.patch` o por `live()` + `commit()`? |
 | Un diálogo/archivo no funciona en escritorio | `src-tauri/capabilities/default.json` (permisos) y `io/platform.ts` |

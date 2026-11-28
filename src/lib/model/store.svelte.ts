@@ -1,6 +1,14 @@
 /**
  * Estado global del editor (Svelte 5 runes).
  *
+ * Un único objeto `editor` (clase `Editor`) agrupa, por secciones (busca los
+ * bloques «// ====» dentro de la clase):
+ *   Documento y maquetación · Consultas · Selección y vista · Objetos ·
+ *   Páginas · Viñetas (cortar/combinar) · Texto · Anidado · Globos ·
+ *   Ajustes de página · Imágenes (assets) · Forma y capas de viñeta · Proyecto.
+ * La lógica geométrica pura vive fuera (panelGeometry, polyBool, gutters,
+ * distribute…) y aquí solo se orquesta con el historial.
+ *
  * - `doc` contiene SOLO datos del documento.
  * - Toda modificación que el usuario pueda deshacer pasa por `history`
  *   (patrón Command). Los gestos continuos (arrastrar) mutan en vivo con
@@ -934,6 +942,10 @@ class Editor {
     if (!done && !keepGoing) this.status = t('status.cutMiss');
   }
 
+  // ===========================================================================
+  // Formato de texto
+  // ===========================================================================
+
   /**
    * Formato por partes del texto del objeto seleccionado: se aplica a la selección recordada en
    * `textSel` o, si no hay, a todo el texto.
@@ -951,6 +963,10 @@ class Editor {
     else spans = applyFormat(o.spans, len, o, from, to, { bold: undefined, italic: undefined, underline: undefined, strike: undefined, color: undefined, fontFamily: undefined });
     this.patch([o.id], { spans }, undefined);
   }
+
+  // ===========================================================================
+  // Contener objetos dentro de viñetas
+  // ===========================================================================
 
   /** Globos y textos que viven dentro de las viñetas dadas (se mueven con ellas). */
   childrenOf(ids: ID[]): ID[] {
@@ -1012,6 +1028,10 @@ class Editor {
     return this.selection.map((id) => this.find(id)).filter((o): o is BalloonObj => !!o && o.type === 'balloon');
   }
 
+  // ===========================================================================
+  // Globos: enlaces de cola y fusión
+  // ===========================================================================
+
   canLink(): boolean {
     return this.selectedBalloons().length >= 2;
   }
@@ -1048,6 +1068,10 @@ class Editor {
     if (changes.length > 0) this.history.run(this.changeCommand(t('hist.unlink'), changes));
   }
 
+  // ===========================================================================
+  // Voltear
+  // ===========================================================================
+
   /** ¿Hay algo que reflejar? Imágenes sueltas seleccionadas o, si no, la capa de imagen activa de una viñeta. */
   canFlip(): boolean {
     const hasImg = this.selection.some((id) => this.find(id)?.type === 'image');
@@ -1078,6 +1102,10 @@ class Editor {
       this.updateLayer(s.id, l.id, { [key]: !cur || undefined }, `flip-${axis}`);
     }
   }
+
+  // ===========================================================================
+  // Ajustes de página y del documento (estilo global, fondo, tamaño)
+  // ===========================================================================
 
   /** Excluye (o vuelve a incluir) una página de la página de estilo o de la numeración. */
   setPageFlag(index: number, flag: 'noStyle' | 'noNumber' | 'noGlobals', value: boolean): void {

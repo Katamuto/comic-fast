@@ -1,3 +1,6 @@
+/**
+ * Trazado SVG del contorno de una viñeta (rectángulo, elipse, polígono o nube).
+ */
 import type { PanelObj } from '../model/types';
 import { pointsPx } from '../model/panelGeometry';
 

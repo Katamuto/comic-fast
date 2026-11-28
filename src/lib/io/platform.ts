@@ -71,8 +71,18 @@ export async function saveFile(
     const { writeFile } = await import('@tauri-apps/plugin-fs');
     const path = knownPath ?? (await save({ defaultPath: defaultName, filters }));
     if (!path) return null;
-    await writeFile(path, bytes);
-    return { path, name: baseName(path) };
+    try {
+      await writeFile(path, bytes);
+      return { path, name: baseName(path) };
+    } catch (err) {
+      // Una ruta conocida que el sistema no deja escribir (permiso, archivo de solo lectura…):
+      // en lugar de fallar, se ofrece «Guardar como» empezando en esa misma ruta.
+      if (!knownPath) throw err;
+      const other = await save({ defaultPath: knownPath, filters });
+      if (!other) return null;
+      await writeFile(other, bytes);
+      return { path: other, name: baseName(other) };
+    }
   }
 
   const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/octet-stream' });

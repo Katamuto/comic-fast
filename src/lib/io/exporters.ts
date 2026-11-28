@@ -1,8 +1,12 @@
+/**
+ * Exportación del cómic: PNG de página, PDF, PDF de impresión (CMYK), ZIP de TIFF y CBZ. Calcula el plan de tamaño (ExportPlan) y reporta progreso.
+ * El dibujo de cada página lo hace io/render.ts; los formatos de archivo, io/pdf.ts, io/cmyk.ts y io/pngmeta.ts.
+ */
 import { zipSync, zlibSync, type Zippable } from 'fflate';
 import type { Asset, ComicDoc, ID } from '../model/types';
 import { buildPdf, type PdfPage } from './pdf';
-import { canvasToBytes, renderPageCanvas } from './render';
-import { renderPlan, resolveLayout, type RenderPlan } from '../model/layout';
+import { canvasToBytes, renderPageSafe, type PageFailure } from './render';
+import { exportPlan, resolveLayout, type ExportPlan } from '../model/layout';
 import { pngWithDpi } from './pngmeta';
 import { buildTiffCmyk, clampCmyk, cropMarksPdf, rgbaToCmyk, type CmykOptions } from './cmyk';
 
@@ -22,14 +26,16 @@ export interface ExportOptions {
   cmyk?: Partial<CmykOptions>;
   /** Páginas (índices) a exportar; por omisión todas. */
   pages?: number[];
+  /** Aquí se anotan las páginas que no se pudieron dibujar (salen en blanco). */
+  failures?: PageFailure[];
 }
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
 /** Plan de render (escala, tamaño real, sangrado) para un documento y unas opciones. */
-export function planFor(doc: ComicDoc, opts: ExportOptions = {}): RenderPlan {
+export function planFor(doc: ComicDoc, opts: ExportOptions = {}): ExportPlan {
   const l = resolveLayout(doc.layout);
-  return renderPlan(doc.pageW, doc.pageH, opts.ppi ?? l.ppi, opts.bleed ? l.bleed : 0);
+  return exportPlan(doc.pageW, doc.pageH, opts.ppi ?? l.ppi, opts.bleed ? l.bleed : 0);
 }
 
 const indices = (doc: ComicDoc, opts: ExportOptions) => (opts.pages && opts.pages.length ? opts.pages : doc.pages.map((_, i) => i));
@@ -41,7 +47,7 @@ export async function exportPagePng(
   opts: ExportOptions = {}
 ): Promise<Uint8Array> {
   const plan = planFor(doc, opts);
-  const canvas = await renderPageCanvas(doc, doc.pages[pageIndex], assets, plan.scale, plan.bleed);
+  const canvas = await renderPageSafe(doc, pageIndex, assets, plan.scale, plan.bleed, opts.failures);
   return pngWithDpi(await canvasToBytes(canvas, 'image/png'), plan.effectivePpi);
 }
 
@@ -59,7 +65,7 @@ export async function exportPdf(
   for (let n = 0; n < list.length; n++) {
     onProgress(n, list.length);
     await tick();
-    const canvas = await renderPageCanvas(doc, doc.pages[list[n]], assets, plan.scale, plan.bleed);
+    const canvas = await renderPageSafe(doc, list[n], assets, plan.scale, plan.bleed, opts.failures);
     const w = (doc.pageW + 2 * plan.bleed) * PT_PER_PX;
     const h = (doc.pageH + 2 * plan.bleed) * PT_PER_PX;
     pages.push({
@@ -108,7 +114,7 @@ export async function exportPrintPdf(
   for (let n = 0; n < list.length; n++) {
     onProgress(n, list.length);
     await tick();
-    const canvas = await renderPageCanvas(doc, doc.pages[list[n]], assets, plan.scale, plan.bleed);
+    const canvas = await renderPageSafe(doc, list[n], assets, plan.scale, plan.bleed, opts.failures);
     const cmyk = canvasToCmyk(canvas, o);
     const W = trimW + 2 * pad;
     const H = trimH + 2 * pad;
@@ -147,7 +153,7 @@ export async function exportTiffZip(
   for (let n = 0; n < list.length; n++) {
     onProgress(n, list.length);
     await tick();
-    const canvas = await renderPageCanvas(doc, doc.pages[list[n]], assets, plan.scale, plan.bleed);
+    const canvas = await renderPageSafe(doc, list[n], assets, plan.scale, plan.bleed, opts.failures);
     const tiff = buildTiffCmyk(canvasToCmyk(canvas, o), canvas.width, canvas.height, plan.effectivePpi, true);
     files[`${String(list[n] + 1).padStart(digits, '0')}.tif`] = [tiff, { level: 0 }];
   }
@@ -170,7 +176,7 @@ export async function exportCbz(
   for (let i = 0; i < doc.pages.length; i++) {
     onProgress(i, doc.pages.length);
     await tick();
-    const canvas = await renderPageCanvas(doc, doc.pages[i], assets, plan.scale, plan.bleed);
+    const canvas = await renderPageSafe(doc, i, assets, plan.scale, plan.bleed, opts.failures);
     files[`${String(i + 1).padStart(digits, '0')}.jpg`] = [await canvasToBytes(canvas, 'image/jpeg', 0.92), { level: 0 }];
   }
   onProgress(doc.pages.length, doc.pages.length);

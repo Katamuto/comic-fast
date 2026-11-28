@@ -113,8 +113,3 @@ export function slug(s: string): string {
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
 }
-
-/** Comprueba que un diccionario no tenga marcadores {x} que no existan en el original. */
-export function placeholdersOf(text: string): string[] {
-  return [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
-}

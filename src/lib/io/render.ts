@@ -10,7 +10,7 @@
  */
 import { TKError } from '../i18n/core';
 import { flushSync, mount, unmount } from 'svelte';
-import PageSvg from '../components/PageSvg.svelte';
+import PageSvg from '../components/canvas/PageSvg.svelte';
 import { FONT_FACES, loadFonts } from '../render/fonts.svelte';
 import { userFonts } from '../render/userFonts.svelte';
 import { pageInfo, pageSpill } from '../model/style';
@@ -85,6 +85,17 @@ async function fontFaceCss(markup: string): Promise<{ family: string; css: strin
   return out;
 }
 
+/**
+ * Quita lo que XML 1.0 no admite (caracteres de control pegados desde otros programas, sustitutos
+ * sueltos): un solo carácter así hace que el navegador rechace el SVG entero.
+ */
+export function xmlSafe(markup: string): string {
+  return markup
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
+    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, '')
+    .replace(/(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '$1');
+}
+
 export async function pageToSvgString(
   doc: ComicDoc,
   page: Page,
@@ -126,6 +137,8 @@ export async function pageToSvgString(
   for (const tex of IMAGE_TEXTURES.values()) {
     if (markup.includes(tex.url)) markup = markup.split(tex.url).join(await resourceDataUrl(tex.url));
   }
+
+  markup = xmlSafe(markup);
 
   const faces = [...(await fontFaceCss(markup)), ...userFontCss()].filter((f) => markup.includes(f.family));
   if (faces.length > 0) {
@@ -178,4 +191,84 @@ export async function canvasToBytes(canvas: HTMLCanvasElement, type: 'image/png'
     canvas.toBlob((b) => (b ? resolve(b) : reject(new TKError('err.encode', 'No se pudo codificar la imagen'))), type, quality)
   );
   return new Uint8Array(await blob.arrayBuffer());
+}
+
+/** Una página que no se pudo dibujar: se exportó en blanco. */
+export interface PageFailure {
+  /** Índice de la página (0 = primera). */
+  index: number;
+  /** Motivo técnico. */
+  reason: string;
+  /** Objetos que, dibujados solos, también fallan (descripción corta). */
+  culprits: string[];
+}
+
+const short = (t: string) => (t.length > 24 ? `${t.slice(0, 24)}…` : t);
+
+function describeObject(o: Page['objects'][number], n: number): string {
+  const text = 'text' in o && typeof o.text === 'string' && o.text ? ` «${short(o.text.replace(/\s+/g, ' '))}»` : '';
+  return `#${n + 1} ${o.type}${text}`;
+}
+
+/** Busca qué objetos de la página impiden dibujarla: dibuja cada uno solo (y la página sin objetos). */
+async function findCulprits(doc: ComicDoc, index: number, assets: Record<ID, Asset>): Promise<string[]> {
+  const page = doc.pages[index];
+  const attempt = async (objects: Page['objects']) => {
+    const tmp: Page = { ...page, objects };
+    const d: ComicDoc = { ...doc, pages: doc.pages.map((p, i) => (i === index ? tmp : p)) };
+    try {
+      await renderPageCanvas(d, tmp, assets, 0.1, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const out: string[] = [];
+  if (!(await attempt([]))) return [doc.style && !page.noStyle ? 'página de estilo / fondo / vecina' : 'fondo o página vecina'];
+  for (let n = 0; n < page.objects.length; n++) {
+    if (!(await attempt([page.objects[n]]))) out.push(describeObject(page.objects[n], n));
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+/** Lienzo en blanco del tamaño de una página exportada. */
+function blankCanvas(doc: ComicDoc, scale: number, bleed: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round((doc.pageW + 2 * bleed) * scale);
+  canvas.height = Math.round((doc.pageH + 2 * bleed) * scale);
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  return canvas;
+}
+
+/**
+ * Como renderPageCanvas, pero si la página falla devuelve una página en blanco y anota el fallo
+ * (con los objetos culpables) en `failures`, para que una sola página mala no impida exportar el resto.
+ */
+export async function renderPageSafe(
+  doc: ComicDoc,
+  index: number,
+  assets: Record<ID, Asset>,
+  scale: number,
+  bleed: number,
+  failures?: PageFailure[]
+): Promise<HTMLCanvasElement> {
+  try {
+    return await renderPageCanvas(doc, doc.pages[index], assets, scale, bleed);
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    let culprits: string[] = [];
+    try {
+      culprits = await findCulprits(doc, index, assets);
+    } catch {
+      /* el diagnóstico es opcional */
+    }
+    failures?.push({ index, reason, culprits });
+    console.warn(`Página ${index + 1}: no se pudo renderizar; se exporta en blanco`, err, culprits);
+    return blankCanvas(doc, scale, bleed);
+  }
 }

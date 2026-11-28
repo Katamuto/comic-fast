@@ -183,7 +183,6 @@
   "insp.multiHint": "{n} objetos selecionados. Você pode movê-los, duplicá-los, reordená-los ou excluí-los juntos.",
   "insp.page": "Página {n}",
   "insp.pageBg": "Fundo da página",
-  "insp.pageHint": "{w} × {h} px. Altere o tamanho no menu Página.",
   "layer.title": "Camadas ({n})",
   "layer.image": "Imagem",
   "layer.pattern": "Trama",
@@ -336,9 +335,6 @@
   "status.cantLoad": "Não foi possível carregar “{name}”",
   "status.cantRead": "Não foi possível ler “{name}”",
   "status.exported": "{name} exportado",
-  "status.exportingPage": "Exportando página…",
-  "status.exportingPdf": "Exportando PDF… {d}/{total}",
-  "status.exportingCbz": "Exportando CBZ… {d}/{total}",
   "status.imported": "{n} imagem(ns) importada(s)",
   "status.locked": "Objeto bloqueado (Ctrl+L para desbloquear)",
   "status.lockedNoDelete": "Objetos bloqueados não são excluídos: desbloqueie-os primeiro (Ctrl+L)",
@@ -797,5 +793,7 @@
   "status.gutters": "Sarjetas igualadas em {n} quadro(s)",
   "status.guttersNone": "Não há sarjetas para igualar (ou já estão no padrão)",
   "grid.fit": "Esticar a grade na vertical para encaixar exatamente na margem (células não quadradas)",
-  "spread.noPartner": "Esta página não tem par (p. ex. a primeira de um livro): escolha outra para ver a página dupla"
+  "spread.noPartner": "Esta página não tem par (p. ex. a primeira de um livro): escolha outra para ver a página dupla",
+  "export.failedTitle": "{n} página(s) não puderam ser desenhadas e foram exportadas em branco:",
+  "export.pageFailed": "• Página {n}: {why}"
 }

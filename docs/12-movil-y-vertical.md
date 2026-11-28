@@ -6,7 +6,7 @@ Solo aparece en **teléfonos**; en PC y tabletas no cambia nada.
 
 - **Detección** (`src/lib/app/device.ts`, función `isPhone`): pantalla táctil (`pointer: coarse`) **y** lado corto de la ventana ≤ 600 px. Girar el teléfono no cambia de interfaz.
 - **Probarla en un PC**: añade `?ui=mobile` a la dirección (por ejemplo `http://localhost:1420/?ui=mobile`) y reduce la ventana, o usa las herramientas de desarrollo del navegador (modo dispositivo). `?ui=desktop` fuerza la de escritorio y `?ui=auto` vuelve a la detección normal. La elección se recuerda en el navegador.
-- **Organización** (`src/lib/components/MobileApp.svelte`):
+- **Organización** (`src/lib/components/shell/MobileApp.svelte`):
   - barra superior: menú (☰), nombre del archivo, deshacer, rehacer y pantalla completa;
   - el lienzo ocupa el resto;
   - tira de herramientas con botones grandes (las mismas acciones de siempre; en horizontal pasa a columna a la izquierda);

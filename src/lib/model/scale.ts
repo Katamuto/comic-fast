@@ -1,3 +1,6 @@
+/**
+ * Operaciones sobre páginas completas: escalar contenido, clonar con ids nuevos y recopilar los recursos usados.
+ */
 import type { ID, Page, PageObject, PanelLayer } from './types';
 import { uid } from './ids';
 

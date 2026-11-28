@@ -1,3 +1,6 @@
+<!--
+  Campo de relleno: color liso, degradado, trama o ninguno. Usa ColorField y GradientEditor.
+-->
 <script lang="ts">
   import { t } from '../../i18n/index.svelte';
   /** Relleno que puede ser un color sólido o un degradado. */

@@ -1,11 +1,14 @@
+/**
+ * Geometría de globos: contorno según estilo, cola (posición, curvatura, ancho), asas para editarla y trazados SVG. Lógica pura, probada con node.
+ */
 import type { BalloonStyle, Box } from '../model/types';
+import { clamp, pointInPoly } from '../model/geometry';
 import {
   serratedBase,
   cutPolygon,
   ellipseExitAngle,
   ellipsePoly,
   hash01,
-  pointInPoly,
   polyPath,
   rayHit,
   shapePoly,
@@ -142,7 +145,6 @@ export function jaggedPath(w: number, h: number, inset: number, depth: number): 
   return d + 'Z';
 }
 
-const clampN = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const SPREAD = 0.3; // semiancho angular de la base de la cola (rad) con tailWidth = 1
 
 /** Ángulo a la mitad de la base de la cola: donde el rayo origen→punta sale de la elipse. */
@@ -164,11 +166,11 @@ function polygonTail(o: BalloonInput): { d: string; hasTail: boolean; p1: Pt; p2
   }
   const rx = o.w / 2 - inset;
   const ry = o.h / 2 - inset;
-  const half = clampN(SPREAD * (o.tailWidth ?? 1), 0.02, 1.25) * ((rx + ry) / 2);
+  const half = clamp(SPREAD * (o.tailWidth ?? 1), 0.02, 1.25) * ((rx + ry) / 2);
   const cut = cutPolygon(poly, hit.s, half);
   const pt = (p: Pt) => `${f(p.x)} ${f(p.y)}`;
   let d = `M ${pt(cut.body[0])} ` + cut.body.slice(1).map((p) => `L ${pt(p)}`).join(' ') + ' ';
-  const curve = clampN(o.tailCurve ?? 0, -1, 1);
+  const curve = clamp(o.tailCurve ?? 0, -1, 1);
   if (curve === 0) {
     d += `L ${pt(tip)} Z`;
   } else {
@@ -198,7 +200,7 @@ export interface TailFrame {
 }
 
 /** Cuánto se separa el punto de control (unidades) para una curvatura dada. */
-const bendOf = (curve: number, len: number) => clampN(curve, -1, 1) * len * 0.8;
+const bendOf = (curve: number, len: number) => clamp(curve, -1, 1) * len * 0.8;
 
 /**
  * Geometría de referencia de la cola (la usa también el tirador de curvatura
@@ -250,7 +252,7 @@ function halfAtUnit(o: BalloonInput): number {
 export function tailWidthHandle(o: BalloonInput): { x: number; y: number } | null {
   const fr = tailFrame(o);
   if (!fr) return null;
-  const half = halfAtUnit(o) * clampN(o.tailWidth ?? 1, 0.1, 3);
+  const half = halfAtUnit(o) * clamp(o.tailWidth ?? 1, 0.1, 3);
   return { x: fr.base.x + fr.normal.x * half, y: fr.base.y + fr.normal.y * half };
 }
 
@@ -259,7 +261,7 @@ export function tailWidthFromPoint(o: BalloonInput, p: { x: number; y: number })
   const fr = tailFrame(o);
   if (!fr) return null;
   const half = Math.abs((p.x - fr.base.x) * fr.normal.x + (p.y - fr.base.y) * fr.normal.y);
-  return clampN(Math.round((half / halfAtUnit(o)) * 100) / 100, 0.1, 3);
+  return clamp(Math.round((half / halfAtUnit(o)) * 100) / 100, 0.1, 3);
 }
 
 /** Curvatura (−1…1) que hace pasar la cola por el punto `p` (coords. locales). */
@@ -267,14 +269,14 @@ export function curveFromPoint(o: BalloonInput, p: { x: number; y: number }): nu
   const fr = tailFrame(o);
   if (!fr) return null;
   const dist = (p.x - fr.mid.x) * fr.normal.x + (p.y - fr.mid.y) * fr.normal.y;
-  return clampN(dist / (fr.len * 0.4), -1, 1);
+  return clamp(dist / (fr.len * 0.4), -1, 1);
 }
 
 /** Posición del tirador de curvatura (el punto central de la cola curvada). */
 export function curveHandle(o: BalloonInput): { x: number; y: number } | null {
   const fr = tailFrame(o);
   if (!fr) return null;
-  const d = clampN(o.tailCurve ?? 0, -1, 1) * fr.len * 0.4;
+  const d = clamp(o.tailCurve ?? 0, -1, 1) * fr.len * 0.4;
   return { x: fr.mid.x + fr.normal.x * d, y: fr.mid.y + fr.normal.y * d };
 }
 
@@ -299,7 +301,7 @@ export function balloonGeometry(o: BalloonInput): BalloonGeometry {
   }
 
   if (o.style === 'jagged') {
-    const depth = clampN(Math.min(w, h) * 0.07, 6, 28);
+    const depth = clamp(Math.min(w, h) * 0.07, 6, 28);
     return {
       d: jaggedPath(w, h, inset, depth),
       dots: [],
@@ -367,7 +369,7 @@ export function balloonGeometry(o: BalloonInput): BalloonGeometry {
     if (outside) {
       const t = tailAngle(o, rx, ry);
       const b = { x: cx + rx * Math.cos(t), y: cy + ry * Math.sin(t) };
-      const base = Math.min(w, h) * 0.08 * clampN(o.tailWidth ?? 1, 0.4, 2);
+      const base = Math.min(w, h) * 0.08 * clamp(o.tailWidth ?? 1, 0.4, 2);
       const fr = [0.2, 0.55, 0.92];
       const rad = [base, base * 0.7, base * 0.45];
       // Los circulitos siguen una curva de Bézier cuadrática de la nube a la punta.
@@ -410,11 +412,11 @@ export function balloonGeometry(o: BalloonInput): BalloonGeometry {
     d = ellipsePath(cx, cy, rx, ry);
   } else {
     const t = tailAngle(o, rx, ry);
-    const spread = clampN(SPREAD * (o.tailWidth ?? 1), 0.02, 1.25);
+    const spread = clamp(SPREAD * (o.tailWidth ?? 1), 0.02, 1.25);
     const p1 = { x: cx + rx * Math.cos(t - spread), y: cy + ry * Math.sin(t - spread) };
     const p2 = { x: cx + rx * Math.cos(t + spread), y: cy + ry * Math.sin(t + spread) };
     // Del punto p2 hacia p1 por el lado largo (sentido horario), y luego a la punta.
-    const curve = clampN(o.tailCurve ?? 0, -1, 1);
+    const curve = clamp(o.tailCurve ?? 0, -1, 1);
     if (curve === 0) {
       d =
         `M ${f(p2.x)} ${f(p2.y)} A ${f(rx)} ${f(ry)} 0 1 1 ${f(p1.x)} ${f(p1.y)} ` +

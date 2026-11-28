@@ -1387,7 +1387,7 @@ import type { Box, Change, ID, PageObject, PanelLayer, Patch } from '../model/ty
     </button>
   {/if}
   {#if editor.cutMode}
-    <div class="cutbar" role="toolbar" aria-label={t('cut.title')} onpointerdown={(e) => e.stopPropagation()}>
+    <div class="cutbar" role="toolbar" tabindex="-1" aria-label={t('cut.title')} onpointerdown={(e) => e.stopPropagation()}>
       <span>{t('cut.hint')}</span>
       <label>{t('cut.gap')} <input type="number" min="0" max="200" step="1" value={editor.cutGapEff} oninput={(e) => (editor.cutGap = Math.max(0, Number(e.currentTarget.value) || 0))} /></label>
       <button type="button" onclick={() => (editor.cutMode = false)}>{t('cut.done')}</button>

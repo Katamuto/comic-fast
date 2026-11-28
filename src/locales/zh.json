@@ -183,7 +183,6 @@
   "insp.multiHint": "已选择 {n} 个对象。可以一起移动、复制、调整顺序或删除。",
   "insp.page": "第 {n} 页",
   "insp.pageBg": "页面背景",
-  "insp.pageHint": "{w} × {h} px。可在“页面”菜单中更改尺寸。",
   "layer.title": "图层（{n}）",
   "layer.image": "图片",
   "layer.pattern": "网点",
@@ -336,9 +335,6 @@
   "status.cantLoad": "无法加载“{name}”",
   "status.cantRead": "无法读取“{name}”",
   "status.exported": "已导出 {name}",
-  "status.exportingPage": "正在导出页面…",
-  "status.exportingPdf": "正在导出 PDF… {d}/{total}",
-  "status.exportingCbz": "正在导出 CBZ… {d}/{total}",
   "status.imported": "已导入 {n} 张图片",
   "status.locked": "对象已锁定（按 Ctrl+L 解锁）",
   "status.lockedNoDelete": "已锁定的对象不会被删除：请先解锁（Ctrl+L）",
@@ -797,5 +793,7 @@
   "status.gutters": "已统一 {n} 个分格的间距",
   "status.guttersNone": "没有需要统一的间距（或已是标准值）",
   "grid.fit": "垂直拉伸网格以精确贴合页边距（单元格不再是正方形）",
-  "spread.noPartner": "此页没有对页（如书的第一页）：请选择其他页查看跨页"
+  "spread.noPartner": "此页没有对页（如书的第一页）：请选择其他页查看跨页",
+  "export.failedTitle": "{n} 页无法绘制，已作为空白页导出：",
+  "export.pageFailed": "• 第 {n} 页：{why}"
 }

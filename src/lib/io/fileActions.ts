@@ -5,6 +5,7 @@
 import { editor } from '../model/store.svelte';
 import type { Asset } from '../model/types';
 import { decodeProject, encodeProject } from './cfast';
+import type { PageFailure } from './render';
 import { exportCbz, exportPagePng, exportPdf, exportPrintPdf, exportTiffZip, planFor, type ExportOptions } from './exporters';
 import { IMAGE_EXTENSIONS, mimeFromName } from './images';
 import { t, errorText, i18n } from '../i18n/index.svelte';
@@ -192,46 +193,24 @@ async function withProgress<T>(label: string, work: (set: (done: number, total: 
 }
 
 export function exportCurrentPng(): Promise<void> {
-  return guarded(async () => {
-    editor.status = t('status.exportingPage');
-    const bytes = await withProgress(t('progress.page'), () => exportPagePng(editor.snapshot(), editor.pageIndex, editor.assets));
-    const name = `${baseTitle()}-${t('export.pageWord')}-${editor.pageIndex + 1}.png`;
-    const res = await saveFile(bytes, name, [{ name: t('file.filter.png'), extensions: ['png'] }], null);
-    editor.status = res ? t('status.exported', { name: res.name }) : '';
-  });
+  return runExport('png', { pages: [editor.pageIndex] });
 }
 
 export function exportAllPdf(): Promise<void> {
-  return guarded(async () => {
-    const bytes = await withProgress(t('progress.pdf'), (set) =>
-      exportPdf(editor.snapshot(), editor.assets, baseTitle(), (d, total) => {
-        editor.status = t('status.exportingPdf', { d, total });
-        set(d, total, d >= total ? t('progress.assembling') : t('progress.pageOf', { d: d + 1, total }));
-      })
-    );
-    const res = await saveFile(bytes, `${baseTitle()}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }], null);
-    editor.status = res ? t('status.exported', { name: res.name }) : '';
-  });
+  return runExport('pdf', {});
 }
 
 export function exportAllCbz(): Promise<void> {
-  return guarded(async () => {
-    const bytes = await withProgress(t('progress.cbz'), (set) =>
-      exportCbz(editor.snapshot(), editor.assets, (d, total) => {
-        editor.status = t('status.exportingCbz', { d, total });
-        set(d, total, d >= total ? t('progress.assembling') : t('progress.pageOf', { d: d + 1, total }));
-      })
-    );
-    const res = await saveFile(bytes, `${baseTitle()}.cbz`, [{ name: t('file.filter.cbz'), extensions: ['cbz'] }], null);
-    editor.status = res ? t('status.exported', { name: res.name }) : '';
-  });
+  return runExport('cbz', {});
 }
 
 export type ExportKind = 'png' | 'pdf' | 'cbz' | 'printPdf' | 'tiff';
 
 /** Exporta con las opciones del diálogo de exportación (PPI, sangrado, marcas, CMYK, páginas). */
-export function runExport(kind: ExportKind, opts: ExportOptions): Promise<void> {
+export function runExport(kind: ExportKind, options: ExportOptions): Promise<void> {
   return guarded(async () => {
+    const failures: PageFailure[] = [];
+    const opts: ExportOptions = { ...options, failures };
     const doc = editor.snapshot();
     const plan = planFor(doc, kind === 'printPdf' || kind === 'tiff' ? { ...opts, bleed: opts.bleed ?? true } : opts);
     if (plan.capped) editor.status = t('export.capped', { ppi: plan.effectivePpi });
@@ -265,5 +244,14 @@ export function runExport(kind: ExportKind, opts: ExportOptions): Promise<void> 
     }
     const res = await saveFile(bytes, name, filter, null);
     editor.status = res ? t('status.exported', { name: res.name }) : '';
+    if (failures.length > 0) await alertDialog(failureText(failures));
   });
+}
+
+/** Mensaje con las páginas que salieron en blanco y qué objeto las rompió. */
+function failureText(failures: PageFailure[]): string {
+  const lines = failures.map((f) =>
+    t('export.pageFailed', { n: f.index + 1, why: f.culprits.length > 0 ? f.culprits.join('; ') : f.reason })
+  );
+  return `${t('export.failedTitle', { n: failures.length })}\n\n${lines.join('\n')}`;
 }

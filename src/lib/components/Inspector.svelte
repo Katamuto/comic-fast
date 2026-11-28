@@ -477,13 +477,6 @@
     gap: 0.3077rem;
     font-size: 0.9231rem;
   }
-  .sub {
-    margin: 0.3077rem 0 0;
-    font-size: 0.9231rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-  }
   .buttons {
     display: flex;
     flex-wrap: wrap;

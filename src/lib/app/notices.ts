@@ -19,6 +19,7 @@
  * listas y enlaces https (mini-Markdown; el HTML se escapa).
  */
 import { FALLBACK_LANG, pickName, type Names } from '../i18n/core';
+import { isRecord } from './json';
 
 export type Localized = string | Names;
 
@@ -27,8 +28,6 @@ export interface Notice {
   title?: Localized;
   message: Localized;
 }
-
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 export function asLocalized(v: unknown): Localized | undefined {
   if (typeof v === 'string') return v.trim() === '' ? undefined : v;

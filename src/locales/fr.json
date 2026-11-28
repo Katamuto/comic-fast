@@ -183,7 +183,6 @@
   "insp.multiHint": "{n} objets sélectionnés. Vous pouvez les déplacer, dupliquer, réordonner ou supprimer ensemble.",
   "insp.page": "Page {n}",
   "insp.pageBg": "Fond de la page",
-  "insp.pageHint": "{w} × {h} px. Changez la taille dans le menu Page.",
   "layer.title": "Calques ({n})",
   "layer.image": "Image",
   "layer.pattern": "Trame",
@@ -336,9 +335,6 @@
   "status.cantLoad": "Impossible de charger « {name} »",
   "status.cantRead": "Impossible de lire « {name} »",
   "status.exported": "{name} exporté",
-  "status.exportingPage": "Exportation de la page…",
-  "status.exportingPdf": "Exportation du PDF… {d}/{total}",
-  "status.exportingCbz": "Exportation du CBZ… {d}/{total}",
   "status.imported": "{n} image(s) importée(s)",
   "status.locked": "Objet verrouillé (Ctrl+L pour déverrouiller)",
   "status.lockedNoDelete": "Les objets verrouillés ne sont pas supprimés : déverrouillez-les d'abord (Ctrl+L)",
@@ -797,5 +793,7 @@
   "status.gutters": "Gouttières égalisées sur {n} case(s)",
   "status.guttersNone": "Aucune gouttière à égaliser (ou déjà à la taille standard)",
   "grid.fit": "Étirer la grille verticalement pour épouser exactement la marge (cellules non carrées)",
-  "spread.noPartner": "Cette page n’a pas de vis-à-vis (p. ex. la première d’un livre) : choisissez-en une autre pour voir la double page"
+  "spread.noPartner": "Cette page n’a pas de vis-à-vis (p. ex. la première d’un livre) : choisissez-en une autre pour voir la double page",
+  "export.failedTitle": "{n} page(s) n’ont pas pu être dessinées et ont été exportées en blanc :",
+  "export.pageFailed": "• Page {n} : {why}"
 }

@@ -1,3 +1,6 @@
+<!--
+  Control deslizante con valor numérico para el inspector.
+-->
 <script lang="ts">
   interface Props {
     label: string;

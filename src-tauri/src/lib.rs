@@ -7,7 +7,7 @@
 /// En Linux y macOS la ventana recibe los archivos como rutas (ver `tauri.linux.conf.json`) y el
 /// frontend los pide con esta orden; limitar las extensiones evita que sirva para leer otros archivos.
 #[tauri::command]
-fn read_dropped_file(path: String) -> Result<tauri::ipc::Response, String> {
+fn read_dropped_file(app: tauri::AppHandle, path: String) -> Result<tauri::ipc::Response, String> {
     let ext = std::path::Path::new(&path)
         .extension()
         .and_then(|e| e.to_str())
@@ -17,6 +17,9 @@ fn read_dropped_file(path: String) -> Result<tauri::ipc::Response, String> {
     if !OK.contains(&ext.as_str()) {
         return Err("tipo de archivo no permitido".into());
     }
+    if ext == "cfast" {
+        allow_project(&app, &path);
+    }
     std::fs::read(&path)
         .map(tauri::ipc::Response::new)
         .map_err(|e| e.to_string())
@@ -24,6 +27,16 @@ fn read_dropped_file(path: String) -> Result<tauri::ipc::Response, String> {
 
 use std::sync::Mutex;
 use tauri::{Emitter, Manager};
+use tauri_plugin_fs::FsExt;
+
+/// Concede al plugin `fs` permiso sobre un proyecto abierto desde fuera de la app (doble clic,
+/// «Abrir con…», soltar). Sin esto, leerlo funciona (lo hace Rust) pero **guardarlo** falla con
+/// «forbidden path»: el plugin solo autoriza las rutas elegidas en sus propios diálogos.
+fn allow_project(app: &tauri::AppHandle, path: &str) {
+    if let Err(e) = app.fs_scope().allow_file(path) {
+        eprintln!("no se pudo autorizar {path}: {e}");
+    }
+}
 
 /// Proyectos (.cfast) con los que se abrió la app (doble clic, «Abrir con…») y que el frontend aún no ha recogido.
 #[derive(Default)]
@@ -50,8 +63,12 @@ fn push_opened(app: &tauri::AppHandle, paths: Vec<String>) {
 
 /// Devuelve (y olvida) los proyectos pendientes de abrir.
 #[tauri::command]
-fn take_opened_files(state: tauri::State<OpenedFiles>) -> Vec<String> {
-    std::mem::take(&mut *state.0.lock().unwrap())
+fn take_opened_files(app: tauri::AppHandle, state: tauri::State<OpenedFiles>) -> Vec<String> {
+    let paths = std::mem::take(&mut *state.0.lock().unwrap());
+    for p in &paths {
+        allow_project(&app, p);
+    }
+    paths
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

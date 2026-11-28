@@ -10,6 +10,7 @@
  * → invertir → desenfoque.
  */
 import type { ImageFx } from '../model/types';
+import { clamp } from '../model/geometry';
 
 export const NEUTRAL_FX: ImageFx = {
   brightness: 0,
@@ -59,7 +60,6 @@ export interface FxParams {
   steps: { transfer: boolean; saturate: boolean; hue: boolean; sepia: boolean; invert: boolean; blur: boolean; tint: boolean };
 }
 
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 export function fxParams(input: Partial<ImageFx>): FxParams {
   const f = fxOf(input);

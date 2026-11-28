@@ -495,6 +495,3 @@ export const TABS: ResourceTab[] = [
 export function findItem(tabId: string, itemId: string): ResourceItem | undefined {
   return TABS.find((t) => t.id === tabId)?.items.find((i) => i.id === itemId);
 }
-
-/** Tipo de arrastre usado entre el panel de recursos y el lienzo. */
-export const DRAG_TYPE = 'application/x-comicfast';

@@ -183,7 +183,6 @@
   "insp.multiHint": "{n} objects selected. You can move, duplicate, reorder or delete them together.",
   "insp.page": "Page {n}",
   "insp.pageBg": "Page background",
-  "insp.pageHint": "{w} × {h} px. Change the size in the Page menu.",
   "layer.title": "Layers ({n})",
   "layer.image": "Image",
   "layer.pattern": "Pattern",
@@ -336,9 +335,6 @@
   "status.cantLoad": "Could not load “{name}”",
   "status.cantRead": "Could not read “{name}”",
   "status.exported": "Exported {name}",
-  "status.exportingPage": "Exporting page…",
-  "status.exportingPdf": "Exporting PDF… {d}/{total}",
-  "status.exportingCbz": "Exporting CBZ… {d}/{total}",
   "status.imported": "{n} image(s) imported",
   "status.locked": "Object locked (Ctrl+L to unlock)",
   "status.lockedNoDelete": "Locked objects can't be deleted: unlock them first (Ctrl+L)",
@@ -797,5 +793,7 @@
   "status.gutters": "Gutters equalized on {n} panel(s)",
   "status.guttersNone": "No gutters to equalize (or they already match the standard)",
   "grid.fit": "Stretch the grid vertically to fit the margin exactly (non-square cells)",
-  "spread.noPartner": "This page has no partner (e.g. the first page of a book): pick another to see the spread"
+  "spread.noPartner": "This page has no partner (e.g. the first page of a book): pick another to see the spread",
+  "export.failedTitle": "{n} page(s) could not be drawn and were exported blank:",
+  "export.pageFailed": "• Page {n}: {why}"
 }

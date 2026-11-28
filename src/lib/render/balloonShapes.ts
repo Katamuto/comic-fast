@@ -4,10 +4,9 @@
  * Los polígonos se recorren en sentido horario en pantalla (ángulo creciente, y hacia abajo).
  */
 
-export interface Pt {
-  x: number;
-  y: number;
-}
+import { clamp } from '../model/geometry';
+import type { Pt } from '../model/types';
+export type { Pt };
 
 export type ShapeKind = 'rounded' | 'scallop' | 'blob' | 'angular' | 'impact' | 'serrated';
 
@@ -25,7 +24,6 @@ export function hash01(n: number): number {
 }
 
 const TAU = Math.PI * 2;
-const clampN = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** Elipse como polígono. */
 export function ellipsePoly(cx: number, cy: number, rx: number, ry: number, n = 96): Pt[] {
@@ -43,7 +41,7 @@ export function roundedPoly(w: number, h: number, inset: number): Pt[] {
   const y0 = inset;
   const x1 = w - inset;
   const y1 = h - inset;
-  const r = clampN(Math.min(x1 - x0, y1 - y0) * 0.3, 1, 1e9);
+  const r = clamp(Math.min(x1 - x0, y1 - y0) * 0.3, 1, 1e9);
   const out: Pt[] = [];
   const corner = (cx: number, cy: number, a0: number) => {
     for (let i = 0; i <= 14; i++) {
@@ -61,7 +59,7 @@ export function roundedPoly(w: number, h: number, inset: number): Pt[] {
 /** Nube suave de cómic antiguo: muchos arcos poco profundos con cúspides marcadas. */
 export function scallopPoly(cx: number, cy: number, rx: number, ry: number, steps = 10): Pt[] {
   const perim = Math.PI * (rx + ry);
-  const bumps = Math.round(clampN(perim / clampN(Math.min(rx, ry) * 0.62, 26, 64), 8, 26));
+  const bumps = Math.round(clamp(perim / clamp(Math.min(rx, ry) * 0.62, 26, 64), 8, 26));
   // los arcos abomban hacia fuera (0.2 de la cuerda): se encoge la base para no salirse de la caja
   const pad = (0.2 * perim) / bumps;
   rx = Math.max(1, rx - pad);
@@ -181,7 +179,7 @@ export function impactPoly(cx: number, cy: number, rx: number, ry: number, seed 
 
 /** Radios de la base (valles) de los dientes de sierra: dejan sitio a los picos dentro de la caja. */
 export function serratedBase(w: number, h: number, inset: number, o: ShapeOpts = {}): { rx: number; ry: number; len: number } {
-  const len = clampN(o.toothLen ?? 0.09, 0.03, 0.3) * Math.min(w, h);
+  const len = clamp(o.toothLen ?? 0.09, 0.03, 0.3) * Math.min(w, h);
   return { rx: Math.max(1, w / 2 - inset - len * 1.3), ry: Math.max(1, h / 2 - inset - len * 1.3), len };
 }
 
@@ -190,7 +188,7 @@ export function serratedPoly(w: number, h: number, inset: number, o: ShapeOpts =
   const { rx, ry, len } = serratedBase(w, h, inset, o);
   const cx = w / 2;
   const cy = h / 2;
-  const wid = clampN(o.toothWidth ?? 0.1, 0.04, 0.4) * Math.min(w, h);
+  const wid = clamp(o.toothWidth ?? 0.1, 0.04, 0.4) * Math.min(w, h);
   // longitud de arco acumulada de la elipse base
   const N = 720;
   const cum = [0];
@@ -260,16 +258,6 @@ export function shapePoly(kind: ShapeKind, w: number, h: number, inset: number, 
 export function polyPath(pts: Pt[]): string {
   const f = (n: number) => Math.round(n * 100) / 100;
   return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${f(p.x)} ${f(p.y)}`).join(' ') + ' Z';
-}
-
-export function pointInPoly(p: Pt, pts: Pt[]): boolean {
-  let inside = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const a = pts[i];
-    const b = pts[j];
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
-  }
-  return inside;
 }
 
 /** Cota inferior y superior del polígono en y. */
@@ -364,7 +352,7 @@ export interface PolyTail {
 export function cutPolygon(pts: Pt[], s: number, half: number): PolyTail {
   const cum = cumulative(pts);
   const total = cum[cum.length - 1];
-  half = clampN(half, 1, total * 0.2);
+  half = clamp(half, 1, total * 0.2);
   const sa = s + half; // p2, inicio del lado largo
   const sb = s - half + total; // p1, final del lado largo
   const p2 = pointAt(pts, cum, sa);

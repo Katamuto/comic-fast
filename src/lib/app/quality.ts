@@ -1,3 +1,6 @@
+/**
+ * Contexto de Svelte para pasar a los descendientes la calidad de imagen (miniatura/vista/original) y el modo de texto sin encadenar props.
+ */
 import { getContext, setContext } from 'svelte';
 import type { Quality } from '../imageedit/proxy';
 

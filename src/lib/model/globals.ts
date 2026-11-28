@@ -1,3 +1,6 @@
+/**
+ * Estilo global del documento: sobrescribe fuente, color o tamaño de texto en todos los objetos (applyGlobals) sin tocar los datos originales.
+ */
 import type { Globals, PageObject } from './types';
 
 /** ¿Hay tamaño de texto absoluto activo? */

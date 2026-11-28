@@ -9,7 +9,7 @@
  *  - "local" = relativo al CENTRO de la caja (ver geometry.ts: toLocal/toPage).
  */
 import type { Box, ImageLayer, PanelLayer, PanelObj, Pt } from './types';
-import { toPage, type Rotated } from './geometry';
+import { pointInPoly, toPage, type Rotated } from './geometry';
 
 export const unitSquare = (): Pt[] => [
   { x: 0, y: 0 },
@@ -88,17 +88,6 @@ export function panelWithPoints(o: PanelObj, px: Pt[]): Record<string, unknown> 
   return patch;
 }
 
-/** ¿Está el punto dentro del polígono? (par-impar) */
-export function pointInPolygon(p: Pt, poly: Pt[]): boolean {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const a = poly[i];
-    const b = poly[j];
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
-  }
-  return inside;
-}
-
 /** ¿Contiene la viñeta el punto `local` (relativo a su centro)? */
 export function panelContains(o: PanelObj, local: Pt): boolean {
   const x = local.x + o.w / 2;
@@ -109,7 +98,7 @@ export function panelContains(o: PanelObj, local: Pt): boolean {
     const dy = (y - o.h / 2) / (o.h / 2);
     return dx * dx + dy * dy <= 1;
   }
-  if (o.shape === 'poly') return pointInPolygon({ x, y }, pointsPx(o.points, o.w, o.h));
+  if (o.shape === 'poly') return pointInPoly({ x, y }, pointsPx(o.points, o.w, o.h));
   return true;
 }
 
@@ -145,8 +134,4 @@ export function coverScale(iw: number, ih: number, bw: number, bh: number): numb
 /** Escala con la que una imagen cabe entera dentro de una caja. */
 export function containScale(iw: number, ih: number, bw: number, bh: number): number {
   return Math.min(bw / iw, bh / ih);
-}
-
-export function isImageLayer(l: PanelLayer): l is ImageLayer {
-  return l.type === 'image';
 }

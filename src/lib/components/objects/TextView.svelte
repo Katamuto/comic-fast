@@ -33,7 +33,7 @@
   const start = $derived(obj.align === 'left' || obj.align === 'justify');
   const anchor = $derived(start ? 'start' : obj.align === 'right' ? 'end' : 'middle');
   const tx = $derived(start ? region.x : obj.align === 'right' ? region.x + region.w : region.x + region.w / 2);
-  const vAnchor = anchor;
+  const vAnchor = $derived(anchor);
   const vy = $derived(start ? region.y : obj.align === 'right' ? region.y + region.h : region.y + region.h / 2);
   // Justificado: espacio extra por hueco en cada línea salvo la última de cada párrafo.
   const spacing = $derived.by(() => {

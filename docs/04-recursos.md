@@ -21,7 +21,7 @@
 | Fuente | **copiar el archivo a `src/assets/fonts/`** (ver abajo) | nada |
 | Imagen incluida / VFX / silueta | **copiar a `src/assets/resources/<Categoría>/`** (ver abajo) | nada |
 | Tamaño de página habitual | `src/lib/model/units.ts` → `COMMON_SIZES` (diálogo) y `model/defaults.ts` → `PAGE_PRESETS` (submenú) | nada |
-| Icono de la barra lateral | `components/Icon.svelte` → `ICONS` | `Toolbar.svelte` |
+| Icono de la barra lateral | `components/ui/Icon.svelte` → `ICONS` | `Toolbar.svelte` |
 
 La pestaña, la miniatura, el arrastrar-y-soltar y el «soltar dentro de una viñeta» se generan solos a partir de la lista.
 

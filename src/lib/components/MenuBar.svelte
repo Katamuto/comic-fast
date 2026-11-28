@@ -35,7 +35,7 @@
 
 <svelte:window onpointerdown={onWindowPointerDown} onkeydown={onWindowKeyDown} />
 
-<nav class="menubar" role="menubar" aria-label={t('menu.main')}>
+<div class="menubar" role="menubar" aria-label={t('menu.main')}>
   <img class="logo" src={logo} alt="Comic Fast" draggable="false" />
   {#each menus as menu, i}
     <div class="menu">
@@ -152,7 +152,7 @@
       {/if}
     </div>
   </div>
-</nav>
+</div>
 
 <style>
   .tool.getapp {

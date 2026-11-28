@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { balloonGeometry, tailFrame, TAIL_STYLES } from './balloon';
-import { scallopPoly, cutPolygon, ellipseExitAngle, pointInPoly, polyBounds, rayHit, shapePoly, spanAt, type ShapeKind } from './balloonShapes';
+import { pointInPoly } from '../model/geometry';
+import { scallopPoly, cutPolygon, ellipseExitAngle, polyBounds, rayHit, shapePoly, spanAt, type ShapeKind } from './balloonShapes';
 import { fitContourText } from './contourText';
 import { ellipsePoly } from './balloonShapes';
 import { cloneWithNewIds } from '../model/scale';

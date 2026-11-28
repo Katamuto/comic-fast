@@ -188,7 +188,7 @@ export function clampShift(b: Rect, dx: number, dy: number, area: Rect): { dx: n
 export const MAX_SIDE_PX = 14000;
 export const MAX_AREA_PX = 120_000_000;
 
-export interface RenderPlan {
+export interface ExportPlan {
   /** Píxeles reales por px de página. */
   scale: number;
   /** PPI pedido y PPI realmente logrado (menor si el lienzo no da más). */
@@ -203,7 +203,7 @@ export interface RenderPlan {
 }
 
 /** Calcula la escala de salida para un PPI y un sangrado, respetando los límites del lienzo. */
-export function renderPlan(pageW: number, pageH: number, ppi: number, bleed: number): RenderPlan {
+export function exportPlan(pageW: number, pageH: number, ppi: number, bleed: number): ExportPlan {
   const wantScale = ppi / PAGE_DPI;
   const fullW = pageW + 2 * bleed;
   const fullH = pageH + 2 * bleed;

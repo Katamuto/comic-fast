@@ -59,9 +59,6 @@ const families = [...new Set(FONT_FACES.map((f) => f.family))];
 
 const GENERIC = ['sans-serif', 'serif', 'monospace'];
 
-/** Fuentes ofrecidas en el inspector, sin las importadas. Las genéricas usan lo que tenga el sistema. */
-export const FONT_FAMILIES = [...families, ...GENERIC];
-
 /**
  * `ready` se incrementa cuando termina de cargar una fuente, para volver a medir los textos.
  * `user` son las familias de las fuentes importadas por la persona (ver userFonts.svelte.ts).

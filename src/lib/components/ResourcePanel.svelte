@@ -375,16 +375,6 @@
     border-radius: 0.3077rem;
     font-weight: 600;
   }
-  h4 {
-    margin: 0.7692rem 0 0.4615rem;
-    font-size: 0.9231rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-  }
-  h4:first-child {
-    margin-top: 0;
-  }
   .hint {
     margin: 0 0 0.6154rem;
     font-size: 0.9231rem;

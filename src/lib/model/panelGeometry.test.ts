@@ -7,11 +7,10 @@ import {
   normalizePoly,
   panelContains,
   panelWithPoints,
-  pointInPolygon,
   pointsPx,
   unitSquare
 } from './panelGeometry';
-import { toPage } from './geometry';
+import { pointInPoly, toPage } from './geometry';
 import { panel, imageLayer } from './defaults';
 import type { PanelObj } from './types';
 
@@ -21,15 +20,15 @@ const mk = (o: Partial<PanelObj> = {}): PanelObj =>
 const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(1e-6);
 
 describe('polígonos', () => {
-  it('pointInPolygon distingue dentro y fuera (también en cóncavos)', () => {
+  it('pointInPoly distingue dentro y fuera (también en cóncavos)', () => {
     const sq = [
       { x: 0, y: 0 },
       { x: 10, y: 0 },
       { x: 10, y: 10 },
       { x: 0, y: 10 }
     ];
-    expect(pointInPolygon({ x: 5, y: 5 }, sq)).toBe(true);
-    expect(pointInPolygon({ x: 11, y: 5 }, sq)).toBe(false);
+    expect(pointInPoly({ x: 5, y: 5 }, sq)).toBe(true);
+    expect(pointInPoly({ x: 11, y: 5 }, sq)).toBe(false);
     const L = [
       { x: 0, y: 0 },
       { x: 10, y: 0 },
@@ -38,8 +37,8 @@ describe('polígonos', () => {
       { x: 4, y: 10 },
       { x: 0, y: 10 }
     ];
-    expect(pointInPolygon({ x: 7, y: 7 }, L)).toBe(false);
-    expect(pointInPolygon({ x: 2, y: 7 }, L)).toBe(true);
+    expect(pointInPoly({ x: 7, y: 7 }, L)).toBe(false);
+    expect(pointInPoly({ x: 2, y: 7 }, L)).toBe(true);
   });
 
   it('panelContains: rectángulo, elipse y polígono', () => {

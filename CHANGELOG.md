@@ -1,5 +1,26 @@
 # Cambios
 
+## 0.16.0 — Limpieza y reorganización
+
+**Arreglado**
+- Archivos `.cfast` abiertos desde el sistema (doble clic): ahora se pueden guardar directamente. Antes el guardado fallaba por permisos (la ruta no estaba autorizada) y había que usar «Guardar como». La app autoriza esa ruta al abrirla y, si aun así fallara, ofrece «Guardar como» automáticamente.
+
+**Reorganizado (sin cambios de comportamiento)**
+- `components/` ahora tiene subcarpetas: `canvas/`, `shell/`, `panels/`, `dialogs/`, `fields/`, `ui/`. Mapa completo en `docs/16-estructura.md`.
+- Funciones duplicadas unificadas: punto-en-polígono (3 copias → `model/geometry.ts`), `clamp` (4 → 1), `hexToRgb` (3 → `render/color.ts`), limpieza de nombres y orden natural (`resources/names.ts`), `isRecord` (`app/json.ts`).
+- `renderPlan` de `layout.ts` pasa a llamarse `exportPlan` (chocaba con el de globos).
+- Eliminado código sin uso: `linkedTo`, `isImageLayer`, `OBJECT_LABELS`, `LAYER_LABELS`, `isTiled`, `FONT_FAMILIES`, `DRAG_TYPE`, `placeholdersOf` y 4 claves de traducción huérfanas.
+- Comentarios de cabecera en todos los archivos que no los tenían; índice de secciones en `store.svelte.ts`.
+
+## 0.15.5
+
+**Arreglado**
+- Exportar: si una página no se puede dibujar («No se pudo renderizar la página»), sale en blanco, el resto se exporta y un aviso lista qué páginas fallaron y qué objeto las rompe. Además se limpian del SVG los caracteres no válidos en XML (p. ej. de control, pegados desde otros programas), causa probable.
+
+## 0.15.4
+
+- Eliminados los avisos de compilación de Svelte (accesibilidad y CSS sin uso).
+
 ## 0.15.3
 
 - Icono de la app renovado (explosión «CF») en escritorio (Windows/macOS/Linux), favicon, PWA e icono de iOS.

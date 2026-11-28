@@ -116,7 +116,8 @@ describe('tramas', () => {
 
 import { gradientGeometry, fillRef, isGradient, DEFAULT_GRADIENT } from './paint';
 import { panelPath } from './panelShape';
-import { noiseParams, voronoiCells, hexToRgb } from './textures';
+import { noiseParams, voronoiCells } from './textures';
+import { colorRgb as hexToRgb } from './color';
 import { patternClass, needsRegion } from './patterns';
 import { clearLibrary, patternFromFile, registerPattern } from '../resources/patternLib';
 

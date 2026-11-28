@@ -1,3 +1,6 @@
+<!--
+  Editor de efectos de imagen (brillo, contraste, saturación, tono, desenfoque…). Los valores se aplican en render/imageFx.ts.
+-->
 <script lang="ts">
   import { t } from '../../i18n/index.svelte';
   /** Filtros de una imagen: ajustes rápidos y deslizadores. Vale para imágenes sueltas y capas de viñeta. */

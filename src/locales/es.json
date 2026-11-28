@@ -183,7 +183,6 @@
   "insp.multiHint": "{n} objetos seleccionados. Puedes moverlos, duplicarlos, ordenarlos o eliminarlos juntos.",
   "insp.page": "Página {n}",
   "insp.pageBg": "Fondo de la página",
-  "insp.pageHint": "{w} × {h} px. Cambia el tamaño en el menú Página.",
   "layer.title": "Capas ({n})",
   "layer.image": "Imagen",
   "layer.pattern": "Trama",
@@ -336,9 +335,6 @@
   "status.cantLoad": "No se pudo cargar «{name}»",
   "status.cantRead": "No se pudo leer «{name}»",
   "status.exported": "Exportado {name}",
-  "status.exportingPage": "Exportando página…",
-  "status.exportingPdf": "Exportando PDF… {d}/{total}",
-  "status.exportingCbz": "Exportando CBZ… {d}/{total}",
   "status.imported": "{n} imagen(es) importada(s)",
   "status.locked": "Objeto bloqueado (Ctrl+L para desbloquear)",
   "status.lockedNoDelete": "Los objetos bloqueados no se eliminan: desbloquéalos primero (Ctrl+L)",
@@ -797,5 +793,7 @@
   "status.gutters": "Canales igualados en {n} viñeta(s)",
   "status.guttersNone": "No hay canales que igualar (o ya están al tamaño estándar)",
   "grid.fit": "Estirar la cuadrícula en vertical para encajar exacta en el margen (celdas no cuadradas)",
-  "spread.noPartner": "Esta página no tiene pareja (p. ej. la primera de un libro): elige otra para ver la doble página"
+  "spread.noPartner": "Esta página no tiene pareja (p. ej. la primera de un libro): elige otra para ver la doble página",
+  "export.failedTitle": "{n} página(s) no se pudieron dibujar y se exportaron en blanco:",
+  "export.pageFailed": "• Página {n}: {why}"
 }

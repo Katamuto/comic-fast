@@ -19,7 +19,7 @@ Código: `model/style.ts` (lógica pura: separar debajo/encima, reordenar con la
 - Las fuentes viajan **dentro del proyecto** (`fonts/` del `.cfast`), así el cómic se ve igual en otro equipo, y se incrustan al exportar. No se comparten entre proyectos: hay que importarlas en cada uno.
 - Importar o quitar una fuente no es deshacible (Ctrl+Z); marca el proyecto como modificado.
 
-Código: `render/userFonts.svelte.ts`, `components/FontDialog.svelte`, `io/cfast.ts`, `io/render.ts`.
+Código: `render/userFonts.svelte.ts`, `components/dialogs/FontDialog.svelte`, `io/cfast.ts`, `io/render.ts`.
 
 ## Menús contextuales (clic derecho)
 - **Lienzo:** Cortar, Copiar, Pegar, Duplicar, Eliminar (con atajos; selecciona lo que hay bajo el puntero).

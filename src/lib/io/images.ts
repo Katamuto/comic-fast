@@ -1,3 +1,6 @@
+/**
+ * Utilidades de imágenes: tipos MIME por extensión, tamaño, conversión bytes↔Blob/base64 y tamaño intrínseco de SVG.
+ */
 import { TKError } from '../i18n/core';
 
 const MIME_BY_EXT: Record<string, string> = {

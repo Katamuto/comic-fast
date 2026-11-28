@@ -19,6 +19,7 @@ Está pensado para alguien que ya programa (Python, C, GDScript) pero es nuevo e
 | [13 · Degradados y deformar](13-degradados-y-deformar.md) | Degradado reflejado y de puntos, deformar texto, distorsión, arrastrar recursos, soltar imágenes | consulta |
 | [14 · Editor de imágenes y más](14-editor-de-imagenes-y-mas.md) | Editor de imágenes, reorganizar, distribuir, parámetros globales, justificado | consulta |
 | [15 · Dibujar, tableta y plantillas](15-dibujo-y-plantillas.md) | Nuevo dibujo, bote/gota/dedo, puntas de pincel, presión de tableta, plantillas de proyecto | consulta |
+| [16 · Mapa del código](16-estructura.md) | Qué hay en cada carpeta y reglas de la casa | consulta |
 | [12 · Móvil y vertical](12-movil-y-vertical.md) | Interfaz para teléfonos, gestos, pantalla completa/PWA y texto vertical | consulta |
 
 ## Ruta sugerida

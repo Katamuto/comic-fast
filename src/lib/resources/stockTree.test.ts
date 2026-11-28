@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildStock, cleanName } from './stockTree';
+import { buildStock } from './stockTree';
+import { cleanName } from './names';
 
 const R = '../../assets/resources/';
 const f = (...paths: string[]) => Object.fromEntries(paths.map((p) => [R + p, `/u/${p}`]));

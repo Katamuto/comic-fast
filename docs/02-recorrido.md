@@ -24,16 +24,13 @@ src/
       paint.ts                 Degradados y rellenos
       panelShape.ts            Silueta SVG de una viñeta
       textLayout.ts, objectText.ts, fonts.svelte.ts   Texto
-    components/              Interfaz Svelte
-      PageContent.svelte       ★ EL ÚNICO renderizador de una página
-      ObjectView.svelte        Elige la vista según `obj.type`
-      objects/                 PanelView, LayerView, PaintFill, GradientDefs, BalloonView, TextView, ImageView, PatternView
-      Canvas.svelte            Interacción con el lienzo (ratón, tiradores, zoom, soltar archivos)
-      Toolbar.svelte + Icon    Barra lateral de herramientas
-      Inspector.svelte         Propiedades del objeto seleccionado
-      LayersPanel.svelte       Capas de la viñeta seleccionada
+    components/              Interfaz Svelte (detalle en 16-estructura.md)
+      canvas/                  Canvas (interacción), PageContent ★ EL ÚNICO renderizador, ObjectView, objects/ (una vista por tipo)
+      shell/                   MenuBar, Toolbar, StatusBar, MobileApp
+      panels/                  PageList, ResourcePanel, Inspector, LayersPanel
+      dialogs/                 Ventanas modales e ImageEditor
       fields/                  Campos reutilizables (número, color, rango, relleno, degradado)
-      MenuBar, PageList, ResourcePanel, ResourcePreview, StatusBar, AboutDialog
+      ui/                      Piezas genéricas (Dialog, Sheet, Icon, Splitter…)
     resources/registry.ts    Lo que aparece en las pestañas del panel derecho (como datos)
     app/actions.ts           Comandos: alimentan menús, atajos y barra lateral
     io/                      Archivos: cfast (proyecto), pdf, render/exporters (PNG, PDF, CBZ), platform (Tauri o web)
@@ -78,7 +75,7 @@ Las ediciones desde formularios (Inspector) usan `editor.patch(ids, cambios, cla
 
 `PageContent.svelte` dibuja el fondo y cada objeto. Lo usan: el lienzo (con `interactive`), las miniaturas de página (`PageSvg`), las miniaturas
 del panel de recursos (`ResourcePreview`) y la exportación (`io/render.ts` monta `PageSvg` fuera de pantalla, serializa el SVG y lo pasa a un canvas).
-**Lo que ves es lo que se exporta.** Si añades algo que se dibuja, añádelo en una vista de `components/objects/` y saldrá en todos lados.
+**Lo que ves es lo que se exporta.** Si añades algo que se dibuja, añádelo en una vista de `components/canvas/objects/` y saldrá en todos lados.
 
 Cada vista recibe un `scope` (prefijo) para que los `id` internos de SVG (`clipPath`, `pattern`, `filter`, gradientes) no choquen entre lienzo, miniaturas y exportación.
 

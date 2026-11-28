@@ -82,7 +82,7 @@
     margin: 0.6154rem 0;
     color: var(--muted);
   }
-  ol b {
+  ol :global(b) {
     color: var(--text);
   }
   .privacy {
@@ -90,7 +90,7 @@
     font-size: 0.9231rem;
     color: var(--muted);
   }
-  code {
+  .splash :global(code) {
     font-size: 0.9231rem;
   }
   .buttons {

@@ -1,3 +1,6 @@
+<!--
+  Campo de color (selector + hex + opacidad) para el inspector.
+-->
 <script lang="ts">
   import { t } from '../../i18n/index.svelte';
   import { colorAlpha, colorHex, composeColor } from '../../render/color';

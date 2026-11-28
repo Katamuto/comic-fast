@@ -1,4 +1,7 @@
-import type { Box } from './types';
+/**
+ * Geometría 2D básica y pura: punto en polígono, clamp, ajuste a rejilla, ángulos, cajas rotadas y conversión página↔local.
+ */
+import type { Box, Pt } from './types';
 
 export interface Point {
   x: number;
@@ -8,6 +11,17 @@ export interface Point {
 export type Rotated = Box & { rotation: number };
 
 const DEG = Math.PI / 180;
+
+/** ¿Está el punto dentro del polígono? (regla par-impar; vale también para cóncavos) */
+export function pointInPoly(p: Pt, poly: Pt[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i];
+    const b = poly[j];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
 
 export function clamp(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v));

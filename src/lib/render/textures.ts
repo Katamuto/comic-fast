@@ -10,11 +10,6 @@ import { colorAlpha, colorRgb } from './color';
 
 // --- Ruido -----------------------------------------------------------------
 
-/** [r, g, b] de un color '#rgb', '#rrggbb' o '#rrggbbaa'. */
-export function hexToRgb(hex: string): [number, number, number] {
-  return colorRgb(hex);
-}
-
 export interface NoiseParams {
   baseFrequency: number | string;
   octaves: number;

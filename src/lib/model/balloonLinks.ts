@@ -102,8 +102,3 @@ export function renderPlan(objects: PageObject[]): PlanItem[] {
   });
   return out;
 }
-
-/** ¿Algún globo de la página apunta a `id`? (para avisar al borrar o cambiar el enlace). */
-export function linkedTo(objects: PageObject[], id: ID): BalloonObj[] {
-  return objects.filter((o): o is BalloonObj => o.type === 'balloon' && o.link?.to === id);
-}

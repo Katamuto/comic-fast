@@ -7,7 +7,7 @@ import {
   gridStepIn,
   pageSide,
   partnerIndex,
-  renderPlan,
+  exportPlan,
   resolveLayout,
   snapFrom
 } from './layout';
@@ -85,16 +85,16 @@ describe('clampShift', () => {
   });
 });
 
-describe('renderPlan', () => {
+describe('exportPlan', () => {
   it('300 ppi = escala 2 y suma el sangrado', () => {
-    const p = renderPlan(1000, 1500, 300, 25);
+    const p = exportPlan(1000, 1500, 300, 25);
     expect(p.scale).toBe(2);
     expect(p.pxW).toBe(2100);
     expect(p.pxH).toBe(3100);
     expect(p.capped).toBe(false);
   });
   it('limita los PPI imposibles y lo avisa', () => {
-    const p = renderPlan(2000, 3000, 1200, 0);
+    const p = exportPlan(2000, 3000, 1200, 0);
     expect(p.capped).toBe(true);
     expect(p.effectivePpi).toBeLessThan(1200);
     expect(p.pxW * p.pxH).toBeLessThanOrEqual(120_000_000 * 1.001);

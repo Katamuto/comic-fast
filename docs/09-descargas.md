@@ -57,4 +57,4 @@ Solo se aceptan direcciones `http(s)`; `javascript:`, `data:` y similares se des
 
 ## Código
 
-`src/lib/app/downloads.ts` (lectura y validación, con pruebas), `downloads.svelte.ts` (carga y comprobación), `components/DownloadDialog.svelte` (ventana) y el botón en `MenuBar.svelte`. Textos: claves `dl.*` de `src/locales/*.json`.
+`src/lib/app/downloads.ts` (lectura y validación, con pruebas), `downloads.svelte.ts` (carga y comprobación), `components/dialogs/DownloadDialog.svelte` (ventana) y el botón en `MenuBar.svelte`. Textos: claves `dl.*` de `src/locales/*.json`.

@@ -125,7 +125,7 @@ Si tu forma **sí** lleva cola, mira cómo lo hace `speech` (calcula dos puntos 
 
 ### Paso 4 — Que aparezca en el Inspector
 
-`src/lib/components/Inspector.svelte`:
+`src/lib/components/panels/Inspector.svelte`:
 
 ```ts
 const BALLOON_STYLES = ['speech', 'thought', 'shout', 'whisper', 'caption', 'jagged'] as const;

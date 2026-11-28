@@ -5,6 +5,7 @@
  */
 
 import { allNames, type Names, type NamesFile } from '../i18n/core';
+import { cleanName, naturalCompare } from './names';
 
 export interface StockItem {
   /** Ruta relativa dentro de resources/ (única). */
@@ -44,18 +45,6 @@ export interface StockCategory {
   /** Subcarpetas. */
   groups: StockGroup[];
   count: number;
-}
-
-const natural = (a: string, b: string) => a.localeCompare(b, 'es', { numeric: true, sensitivity: 'base' });
-
-/** «03-Vehículos_de_policía» → «Vehículos de policía». El prefijo numérico solo sirve para ordenar. */
-export function cleanName(raw: string): string {
-  const s = raw
-    .replace(/^\d+[-_. ]+/, '')
-    .replace(/[_-]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : raw;
 }
 
 /**
@@ -102,12 +91,12 @@ export function buildStock(files: Record<string, string>, root: string, meta: Re
     }
   }
 
-  const byLabel = (a: StockItem, b: StockItem) => natural(a.id, b.id);
+  const byLabel = (a: StockItem, b: StockItem) => naturalCompare(a.id, b.id);
   return [...cats.values()]
-    .sort((a, b) => natural(a.raw, b.raw))
+    .sort((a, b) => naturalCompare(a.raw, b.raw))
     .map((c) => {
       const groups = [...c.groups.values()]
-        .sort((a, b) => natural(a.raw, b.raw))
+        .sort((a, b) => naturalCompare(a.raw, b.raw))
         .map((g) => {
           const levels = g.raw.split(' / ');
           return {

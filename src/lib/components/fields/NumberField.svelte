@@ -1,3 +1,6 @@
+<!--
+  Campo numérico con etiqueta, paso, límites y decimales para el inspector.
+-->
 <script lang="ts">
   interface Props {
     label: string;
