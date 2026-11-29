@@ -795,5 +795,16 @@
   "grid.fit": "グリッドを縦に伸ばして余白にぴったり合わせる（セルは正方形でなくなります）",
   "spread.noPartner": "このページには見開きの相手がありません（例：ブックの1ページ目）。別のページを選んでください",
   "export.failedTitle": "{n} ページを描画できず、白紙で書き出しました：",
-  "export.pageFailed": "• ページ {n}：{why}"
+  "export.pageFailed": "• ページ {n}：{why}",
+  "act.file.exportTexts": "テキストをCSVに書き出す…",
+  "act.file.importTexts": "CSVからテキストを読み込む…",
+  "file.filter.csv": "CSV表",
+  "csv.none": "書き出すテキストがありません。内容のあるフキダシやテキストボックスがありません。",
+  "csv.suffix": "テキスト",
+  "csv.exported": "{n} 件のテキストを「{name}」に書き出しました",
+  "csv.imported": "更新したテキスト：{n}。変更なし：{same}。",
+  "csv.spansDropped": "{n} 件のテキストは長さが変わったため、部分書式（太字・色など）が失われました。",
+  "csv.notFound": "{n} 行は漫画内のどのテキストにも一致せず、無視されました（行：{lines}）。",
+  "hist.importTexts": "テキストを読み込む",
+  "err.csvColumns": "CSVには「id」列と「text」列が必要です。Comic Fastから書き出したファイルを使ってください。"
 }

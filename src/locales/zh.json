@@ -795,5 +795,16 @@
   "grid.fit": "垂直拉伸网格以精确贴合页边距（单元格不再是正方形）",
   "spread.noPartner": "此页没有对页（如书的第一页）：请选择其他页查看跨页",
   "export.failedTitle": "{n} 页无法绘制，已作为空白页导出：",
-  "export.pageFailed": "• 第 {n} 页：{why}"
+  "export.pageFailed": "• 第 {n} 页：{why}",
+  "act.file.exportTexts": "将文本导出为 CSV…",
+  "act.file.importTexts": "从 CSV 导入文本…",
+  "file.filter.csv": "CSV 表格",
+  "csv.none": "没有可导出的文本：没有任何包含内容的对话框或文本框。",
+  "csv.suffix": "文本",
+  "csv.exported": "已将 {n} 条文本导出到“{name}”",
+  "csv.imported": "已更新文本：{n}。未更改：{same}。",
+  "csv.spansDropped": "有 {n} 条文本长度发生变化，其局部格式（粗体、颜色等）已丢失。",
+  "csv.notFound": "有 {n} 行与漫画中的任何文本都不匹配，已忽略（行：{lines}）。",
+  "hist.importTexts": "导入文本",
+  "err.csvColumns": "CSV 必须包含“id”和“text”列。请使用从 Comic Fast 导出的文件。"
 }

@@ -795,5 +795,16 @@
   "grid.fit": "Stretch the grid vertically to fit the margin exactly (non-square cells)",
   "spread.noPartner": "This page has no partner (e.g. the first page of a book): pick another to see the spread",
   "export.failedTitle": "{n} page(s) could not be drawn and were exported blank:",
-  "export.pageFailed": "• Page {n}: {why}"
+  "export.pageFailed": "• Page {n}: {why}",
+  "act.file.exportTexts": "Export texts to CSV…",
+  "act.file.importTexts": "Import texts from CSV…",
+  "file.filter.csv": "CSV table",
+  "csv.none": "There are no texts to export: no balloon or text box has any content.",
+  "csv.suffix": "texts",
+  "csv.exported": "{n} texts exported to \"{name}\"",
+  "csv.imported": "Texts updated: {n}. Unchanged: {same}.",
+  "csv.spansDropped": "In {n} texts the length changed, so their partial formatting (bold, color…) was lost.",
+  "csv.notFound": "{n} rows do not match any text in the comic and were ignored (lines: {lines}).",
+  "hist.importTexts": "Import texts",
+  "err.csvColumns": "The CSV must have \"id\" and \"text\" columns. Use a file exported from Comic Fast."
 }

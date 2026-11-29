@@ -795,5 +795,16 @@
   "grid.fit": "Estirar la cuadrícula en vertical para encajar exacta en el margen (celdas no cuadradas)",
   "spread.noPartner": "Esta página no tiene pareja (p. ej. la primera de un libro): elige otra para ver la doble página",
   "export.failedTitle": "{n} página(s) no se pudieron dibujar y se exportaron en blanco:",
-  "export.pageFailed": "• Página {n}: {why}"
+  "export.pageFailed": "• Página {n}: {why}",
+  "act.file.exportTexts": "Exportar textos a CSV…",
+  "act.file.importTexts": "Importar textos desde CSV…",
+  "file.filter.csv": "Tabla CSV",
+  "csv.none": "No hay textos que exportar: ningún globo ni cuadro de texto tiene contenido.",
+  "csv.suffix": "textos",
+  "csv.exported": "{n} textos exportados a «{name}»",
+  "csv.imported": "Textos actualizados: {n}. Sin cambios: {same}.",
+  "csv.spansDropped": "En {n} textos cambió la longitud y se perdió el formato por partes (negrita, color…) de ese texto.",
+  "csv.notFound": "{n} filas no coinciden con ningún texto del cómic y se ignoraron (líneas: {lines}).",
+  "hist.importTexts": "Importar textos",
+  "err.csvColumns": "El CSV debe tener las columnas «id» y «text». Usa un archivo exportado desde Comic Fast."
 }

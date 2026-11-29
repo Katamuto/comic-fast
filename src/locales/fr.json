@@ -795,5 +795,16 @@
   "grid.fit": "Étirer la grille verticalement pour épouser exactement la marge (cellules non carrées)",
   "spread.noPartner": "Cette page n’a pas de vis-à-vis (p. ex. la première d’un livre) : choisissez-en une autre pour voir la double page",
   "export.failedTitle": "{n} page(s) n’ont pas pu être dessinées et ont été exportées en blanc :",
-  "export.pageFailed": "• Page {n} : {why}"
+  "export.pageFailed": "• Page {n} : {why}",
+  "act.file.exportTexts": "Exporter les textes en CSV…",
+  "act.file.importTexts": "Importer les textes depuis un CSV…",
+  "file.filter.csv": "Tableau CSV",
+  "csv.none": "Aucun texte à exporter : aucune bulle ni aucun cadre de texte n'a de contenu.",
+  "csv.suffix": "textes",
+  "csv.exported": "{n} textes exportés dans « {name} »",
+  "csv.imported": "Textes mis à jour : {n}. Inchangés : {same}.",
+  "csv.spansDropped": "Pour {n} textes, la longueur a changé et leur mise en forme partielle (gras, couleur…) a été perdue.",
+  "csv.notFound": "{n} lignes ne correspondent à aucun texte de la BD et ont été ignorées (lignes : {lines}).",
+  "hist.importTexts": "Importer les textes",
+  "err.csvColumns": "Le CSV doit avoir les colonnes « id » et « text ». Utilisez un fichier exporté depuis Comic Fast."
 }

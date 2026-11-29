@@ -964,6 +964,23 @@ class Editor {
     this.patch([o.id], { spans }, undefined);
   }
 
+  /** Sustituye el texto de varios globos/cuadros a la vez (importación de CSV): UNA acción deshacible. */
+  setTexts(updates: { pageId: ID; id: ID; text: string; spans: Span[] | undefined }[]): void {
+    const changes: Change[] = [];
+    for (const u of updates) {
+      const o = this.findIn(u.pageId, u.id);
+      if (!o || (o.type !== 'balloon' && o.type !== 'text')) continue;
+      changes.push({
+        pageId: u.pageId,
+        id: u.id,
+        before: { text: o.text, spans: o.spans ? structuredClone($state.snapshot(o.spans)) : undefined },
+        after: { text: u.text, spans: u.spans ? structuredClone(u.spans) : undefined }
+      });
+    }
+    if (changes.length === 0) return;
+    this.history.run(this.changeCommand(t('hist.importTexts'), changes));
+  }
+
   // ===========================================================================
   // Contener objetos dentro de viñetas
   // ===========================================================================

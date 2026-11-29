@@ -11,6 +11,7 @@ import { IMAGE_EXTENSIONS, mimeFromName } from './images';
 import { t, errorText, i18n } from '../i18n/index.svelte';
 import { userFonts } from '../render/userFonts.svelte';
 import { FONT_EXTENSIONS } from '../render/fontFiles';
+import { csvSeparatorFor, extractTexts, planImport, toCsv } from './textCsv';
 import { readTemplate, templateName, type TemplateDef } from './templates';
 import { alertDialog, confirmDialog, openFiles, readDroppedFile, saveFile, takeOpenedFiles, type FileFilter } from './platform';
 
@@ -254,4 +255,37 @@ function failureText(failures: PageFailure[]): string {
     t('export.pageFailed', { n: f.index + 1, why: f.culprits.length > 0 ? f.culprits.join('; ') : f.reason })
   );
   return `${t('export.failedTitle', { n: failures.length })}\n\n${lines.join('\n')}`;
+}
+
+// --- Textos en CSV (corregir o traducir fuera de la app) ----------------------
+
+const csvFilter = (): FileFilter[] => [{ name: t('file.filter.csv'), extensions: ['csv'] }];
+
+/** Guarda todos los globos y cuadros de texto en un CSV (id, página, orden, tipo, texto). */
+export function exportTextsCsv(): Promise<void> {
+  return guarded(async () => {
+    const rows = extractTexts(editor.snapshot());
+    if (rows.length === 0) {
+      await alertDialog(t('csv.none'));
+      return;
+    }
+    const bytes = new TextEncoder().encode(toCsv(rows, csvSeparatorFor(i18n.lang)));
+    const saved = await saveFile(bytes, `${baseTitle()}-${t('csv.suffix')}.csv`, csvFilter(), null);
+    if (saved) editor.status = t('csv.exported', { n: rows.length, name: saved.name });
+  });
+}
+
+/** Lee un CSV y sustituye los textos de los objetos con el mismo id. Se puede deshacer de una vez. */
+export function importTextsCsv(): Promise<void> {
+  return guarded(async () => {
+    const [file] = await openFiles(csvFilter(), false);
+    if (!file) return;
+    const plan = planImport(editor.snapshot(), new TextDecoder('utf-8').decode(file.bytes));
+    if (plan.updates.length > 0) editor.setTexts(plan.updates);
+    const lines = [t('csv.imported', { n: plan.updates.length, same: plan.unchanged })];
+    if (plan.spansDropped > 0) lines.push(t('csv.spansDropped', { n: plan.spansDropped }));
+    if (plan.notFound.length > 0) lines.push(t('csv.notFound', { n: plan.notFound.length, lines: plan.notFound.slice(0, 10).join(', ') }));
+    editor.status = lines[0];
+    await alertDialog(lines.join('\n\n'));
+  });
 }

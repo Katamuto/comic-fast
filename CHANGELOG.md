@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.17.0 — Textos en CSV
+
+**Nuevo**
+- Archivo → «Exportar textos a CSV…» y «Importar textos desde CSV…»: saca todos los globos y cuadros de texto a una tabla (id, página, orden, tipo, texto) para corregirlos o traducirlos fuera de la app, y vuelve a sustituirlos al importar. Una sola acción deshacible. Detalles en `docs/17-textos-csv.md`.
+
 ## 0.16.0 — Limpieza y reorganización
 
 **Arreglado**

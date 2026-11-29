@@ -77,6 +77,8 @@ export const actions: Action[] = [
       editor.showExport = true;
     }
   },
+  { id: 'file.exportTexts', label: () => t('act.file.exportTexts'), run: () => files.exportTextsCsv() },
+  { id: 'file.importTexts', label: () => t('act.file.importTexts'), run: () => files.importTextsCsv() },
   { id: 'file.exportCbz', label: () => t('act.file.exportCbz'), run: () => files.exportAllCbz() },
   { id: 'file.quit', label: () => t('act.file.quit'), keys: ['Mod+Q'], run: () => void quitApp() },
 
@@ -372,7 +374,7 @@ export const menus: Menu[] = [
     label: 'menu.file',
     entries: [
       'file.new', 'file.newFromTemplate', 'file.open', '-', 'file.save', 'file.saveAs', '-', 'file.importImages', 'file.newDrawing', 'file.fonts', '-',
-      'file.exportPng', 'file.exportPdf', 'file.exportCbz', 'file.exportPrint', ...(isTauri ? ['-', 'file.quit'] : [])
+      'file.exportPng', 'file.exportPdf', 'file.exportCbz', 'file.exportPrint', '-', 'file.exportTexts', 'file.importTexts', ...(isTauri ? ['-', 'file.quit'] : [])
     ]
   },
   {

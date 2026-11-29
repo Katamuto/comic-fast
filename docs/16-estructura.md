@@ -43,7 +43,8 @@ src/
       platform.ts         Tauri o navegador (abrir, guardar, arrastrar, cerrar)
       render.ts           Rasteriza una página: PageContent → SVG → canvas
       exporters.ts        PNG, PDF, PDF de impresión CMYK, TIFF, CBZ
-      pdf.ts, cmyk.ts, pngmeta.ts, images.ts, templates.ts, fileActions.ts
+      pdf.ts, cmyk.ts, pngmeta.ts, images.ts, templates.ts, fileActions.ts,
+      textCsv.ts          Textos ↔ CSV (corregir/traducir fuera de la app)
     resources/   Contenido ofrecido en el panel derecho
       registry.ts         Pestañas e ítems como datos
       patternLib.ts, patternFiles.ts, stock.ts, stockTree.ts, names.ts
