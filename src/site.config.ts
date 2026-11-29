@@ -6,5 +6,5 @@
  * Coffee, GitHub Sponsors…). Si lo dejas vacío, no aparece ningún botón de donar.
  */
 export const SITE = {
-  donateUrl: ''
+  donateUrl: 'https://www.patreon.com/cw/KatamutoGames'
 };
