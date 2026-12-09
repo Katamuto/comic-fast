@@ -9,7 +9,10 @@ import {
   partnerIndex,
   exportPlan,
   resolveLayout,
-  snapFrom
+  snapFrom,
+  spreadPages,
+  spreadPlan,
+  spreadSlices
 } from './layout';
 
 const L = (p = {}) => resolveLayout({ book: true, margins: { top: 10, bottom: 20, inner: 30, outer: 5 }, ...p });
@@ -110,5 +113,29 @@ describe('rejilla estirada (fit)', () => {
     expect(y).toBeCloseTo(155 / 16, 6);
     const g = gridLinesIn(area, { cols: 10, sub: 1, fit: true });
     expect(g.y[g.y.length - 1].at).toBeCloseTo(155, 6);
+  });
+});
+
+describe('doble página', () => {
+  const book = { ...resolveLayout(undefined), book: true, firstSide: 'right' as const };
+  it('empareja izquierda con derecha en cualquier orden', () => {
+    // primera página a la derecha (portada): [1,2] es la primera doble, la 0 no tiene pareja
+    expect(spreadPages(book, 0, 5)).toBeNull();
+    expect(spreadPages(book, 1, 5)).toEqual([1, 2]);
+    expect(spreadPages(book, 2, 5)).toEqual([1, 2]);
+    expect(spreadPages(book, 4, 5)).toEqual([3, 4]);
+    expect(spreadPages(book, 3, 4)).toBeNull(); // la última izquierda sin derecha
+  });
+  it('sin libro no hay doble página', () => {
+    expect(spreadPages({ ...book, book: false }, 1, 5)).toBeNull();
+  });
+  it('plan: ancho doble y sangrado solo por fuera', () => {
+    const p = spreadPlan(1000, 1500, 300, 25);
+    expect(p.pxW).toBe(2 * 2000 + 2 * 50);
+    expect(p.pxH).toBe(3100);
+  });
+  it('recortes: cada mitad pierde el sangrado del lomo', () => {
+    const s = spreadSlices(2100, 50);
+    expect(s).toEqual({ srcW: 2050, leftX: 0, rightSrcX: 50, rightX: 2050, width: 4100 });
   });
 });

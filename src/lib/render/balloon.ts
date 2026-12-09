@@ -16,7 +16,7 @@ import {
   type ShapeKind
 } from './balloonShapes';
 
-const POLY_STYLES: readonly BalloonStyle[] = ['rounded', 'scallop', 'blob', 'angular', 'serrated'];
+const POLY_STYLES: readonly BalloonStyle[] = ['rounded', 'scallop', 'blob', 'angular', 'serrated', 'custom'];
 /** Estilos con cola (punta + origen movibles). */
 export const TAIL_STYLES: readonly BalloonStyle[] = ['speech', 'whisper', 'thought', ...POLY_STYLES];
 
@@ -37,6 +37,8 @@ export interface BalloonInput {
   /** Picos de sierra (solo 'serrated'), como fracción del lado menor. */
   toothLen?: number;
   toothWidth?: number;
+  /** Vértices del contorno propio (solo 'custom'), en fracciones de la caja. */
+  shape?: Pt[];
 }
 
 export interface Dot {
@@ -154,7 +156,7 @@ const tailAngle = (o: BalloonInput, rx: number, ry: number) =>
 /** Base de la cola en un globo-polígono (rounded, scallop, blob, angular). */
 function polygonTail(o: BalloonInput): { d: string; hasTail: boolean; p1: Pt; p2: Pt; poly: Pt[] } {
   const inset = o.strokeWidth / 2;
-  const poly = shapePoly(o.style as ShapeKind, o.w, o.h, inset, { toothLen: o.toothLen, toothWidth: o.toothWidth });
+  const poly = shapePoly(o.style as ShapeKind, o.w, o.h, inset, { toothLen: o.toothLen, toothWidth: o.toothWidth, points: o.shape });
   const cx = o.w / 2;
   const cy = o.h / 2;
   const origin = { x: cx + (o.tailOx ?? 0), y: cy + (o.tailOy ?? 0) };

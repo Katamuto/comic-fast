@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.18.0 — Inspector, formas SVG y doble página
+
+**Nuevo**
+- **Contorno desde SVG:** viñetas y globos con forma propia. Botón «Contorno desde SVG…» en el inspector y entradas en el menú Edición (crean el objeto si no hay uno seleccionado). Nuevo estilo de globo «Personalizado (SVG)». Ver `docs/18-formas-svg-y-doble-pagina.md`.
+- **PNG de doble página:** con las dos páginas a la vista, «Exportar página como PNG» (Ctrl+E) saca ambas juntas en una imagen; en el diálogo Exportar hay una casilla «Doble página». El sangrado va solo por fuera.
+
+**Mejorado**
+- **Inspector reorganizado:** «Posición y tamaño» común y secciones ordenadas por tipo (Forma · Relleno y borde · Tipografía · Colores · Apariencia…). Cuadro de texto y tipografía compartidos entre globos y textos (antes duplicados).
+
 ## 0.17.0 — Textos en CSV
 
 **Nuevo**

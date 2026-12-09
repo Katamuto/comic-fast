@@ -5,7 +5,7 @@
   import { readPref, writePref } from '../../app/prefs';
   import { runExport, type ExportKind } from '../../io/fileActions';
   import { clampCmyk, DEFAULT_CMYK, type CmykOptions } from '../../io/cmyk';
-  import { PPI_MAX, PPI_MIN, PPI_PRESETS, exportPlan } from '../../model/layout';
+  import { PPI_MAX, PPI_MIN, PPI_PRESETS, exportPlan, spreadPlan } from '../../model/layout';
   import Dialog from '../ui/Dialog.svelte';
 
   interface Saved {
@@ -36,12 +36,16 @@
   let range = $state<'all' | 'current'>(init.range);
   let cmyk = $state<CmykOptions>(init.cmyk);
   let ppi = $state(editor.layout.ppi);
+  /** PNG de la doble página (las dos páginas juntas): por omisión, si ahora se ven juntas. */
+  let spread = $state(editor.spreadOn);
 
   const isPrint = $derived(kind === 'printPdf' || kind === 'tiff');
   const single = $derived(kind === 'png');
   const l = $derived(editor.layout);
   const useBleed = $derived(isPrint || kind === 'pdf' || kind === 'png' ? bleed : false);
-  const plan = $derived(exportPlan(editor.doc.pageW, editor.doc.pageH, ppi, useBleed ? l.bleed : 0));
+  /** ¿Se exportará la doble página? Solo PNG y solo si la página actual tiene pareja. */
+  const asSpread = $derived(single && spread && editor.partner !== null);
+  const plan = $derived((asSpread ? spreadPlan : exportPlan)(editor.doc.pageW, editor.doc.pageH, ppi, useBleed ? l.bleed : 0));
   const pages = $derived(single || range === 'current' ? 1 : editor.doc.pages.length);
   const bigMb = $derived(Math.round((plan.pxW * plan.pxH * (isPrint ? 4 : 3)) / 1e6));
 
@@ -63,7 +67,7 @@
     if (ppi !== l.ppi) editor.setLayout({ ppi });
     const pageList = single || range === 'current' ? [editor.pageIndex] : undefined;
     editor.showExport = false;
-    void runExport(kind, { ppi, bleed: useBleed, marks: kind === 'printPdf' && marks, cmyk: c, pages: pageList });
+    void runExport(kind, { ppi, bleed: useBleed, marks: kind === 'printPdf' && marks, cmyk: c, pages: pageList, spread: asSpread });
   }
 </script>
 
@@ -104,6 +108,9 @@
     {/if}
   </div>
 
+  {#if single && editor.partner !== null}
+    <label class="chk"><input type="checkbox" bind:checked={spread} /> {t('export.spread')}</label>
+  {/if}
   <label class="chk"><input type="checkbox" bind:checked={bleed} disabled={l.bleed <= 0} /> {t('export.bleed', { mm: Math.round((l.bleed / 150) * 254) / 10 })}</label>
   {#if l.bleed <= 0}<p class="hint warnish">{t('export.noBleed')}</p>{/if}
   {#if kind === 'printPdf'}

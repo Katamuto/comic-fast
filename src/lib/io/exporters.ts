@@ -5,8 +5,8 @@
 import { zipSync, zlibSync, type Zippable } from 'fflate';
 import type { Asset, ComicDoc, ID } from '../model/types';
 import { buildPdf, type PdfPage } from './pdf';
-import { canvasToBytes, renderPageSafe, type PageFailure } from './render';
-import { exportPlan, resolveLayout, type ExportPlan } from '../model/layout';
+import { canvasToBytes, renderPageSafe, renderSpreadSafe, type PageFailure } from './render';
+import { exportPlan, resolveLayout, spreadPages, spreadPlan, type ExportPlan } from '../model/layout';
 import { pngWithDpi } from './pngmeta';
 import { buildTiffCmyk, clampCmyk, cropMarksPdf, rgbaToCmyk, type CmykOptions } from './cmyk';
 
@@ -24,6 +24,8 @@ export interface ExportOptions {
   marks?: boolean;
   /** Conversión a CMYK (imprenta). */
   cmyk?: Partial<CmykOptions>;
+  /** Solo PNG: exportar la doble página que contiene la página indicada (las dos juntas). Sin pareja, es la página sola. */
+  spread?: boolean;
   /** Páginas (índices) a exportar; por omisión todas. */
   pages?: number[];
   /** Aquí se anotan las páginas que no se pudieron dibujar (salen en blanco). */
@@ -35,7 +37,13 @@ const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 /** Plan de render (escala, tamaño real, sangrado) para un documento y unas opciones. */
 export function planFor(doc: ComicDoc, opts: ExportOptions = {}): ExportPlan {
   const l = resolveLayout(doc.layout);
-  return exportPlan(doc.pageW, doc.pageH, opts.ppi ?? l.ppi, opts.bleed ? l.bleed : 0);
+  const bleed = opts.bleed ? l.bleed : 0;
+  return opts.spread ? spreadPlan(doc.pageW, doc.pageH, opts.ppi ?? l.ppi, bleed) : exportPlan(doc.pageW, doc.pageH, opts.ppi ?? l.ppi, bleed);
+}
+
+/** Las dos páginas [izquierda, derecha] a exportar juntas, o null si no se pidió o la página no tiene pareja. */
+export function spreadOf(doc: ComicDoc, pageIndex: number, opts: ExportOptions = {}): [number, number] | null {
+  return opts.spread ? spreadPages(resolveLayout(doc.layout), pageIndex, doc.pages.length) : null;
 }
 
 const indices = (doc: ComicDoc, opts: ExportOptions) => (opts.pages && opts.pages.length ? opts.pages : doc.pages.map((_, i) => i));
@@ -46,8 +54,11 @@ export async function exportPagePng(
   assets: Record<ID, Asset>,
   opts: ExportOptions = {}
 ): Promise<Uint8Array> {
-  const plan = planFor(doc, opts);
-  const canvas = await renderPageSafe(doc, pageIndex, assets, plan.scale, plan.bleed, opts.failures);
+  const pair = spreadOf(doc, pageIndex, opts);
+  const plan = planFor(doc, { ...opts, spread: pair !== null });
+  const canvas = pair
+    ? await renderSpreadSafe(doc, pair, assets, plan.scale, plan.bleed, opts.failures)
+    : await renderPageSafe(doc, pageIndex, assets, plan.scale, plan.bleed, opts.failures);
   return pngWithDpi(await canvasToBytes(canvas, 'image/png'), plan.effectivePpi);
 }
 

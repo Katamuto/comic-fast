@@ -7,19 +7,19 @@
   import { type PanelShape } from '../../model/types';
   import { scaleLayers } from '../../model/geometry';
   import { pageInfo } from '../../model/style';
-  import { fontFamilies } from '../../render/fonts.svelte';
   import { imageEditor } from '../../app/imageEditor.svelte';
-  import { importImageInto } from '../../io/fileActions';
+  import { importSvgOutline } from '../../io/fileActions';
   import NumberField from '../fields/NumberField.svelte';
   import ColorField from '../fields/ColorField.svelte';
   import BlendField from '../fields/BlendField.svelte';
   import RangeField from '../fields/RangeField.svelte';
   import FillField from '../fields/FillField.svelte';
-  import { t, i18n, LANGUAGES } from '../../i18n/index.svelte';
+  import { t, LANGUAGES } from '../../i18n/index.svelte';
   import LayersPanel from './LayersPanel.svelte';
   import ImageFxEditor from '../fields/ImageFxEditor.svelte';
   import { listPatterns, listTextures, usesSeed } from '../../render/patterns';
-  import RichBar from '../fields/RichBar.svelte';
+  import TextEdit from '../fields/TextEdit.svelte';
+  import TypographyFields from '../fields/TypographyFields.svelte';
   import InspSection from './InspSection.svelte';
   import { uiSizes } from '../../app/uiSizes.svelte';
   import { sideMargins } from '../../model/layout';
@@ -41,21 +41,6 @@
     if (!o) return;
     if (o.type === 'panel') editor.patch([o.id], { w, h, layers: scaleLayers($state.snapshot(o.layers) as typeof o.layers, w / o.w, h / o.h) }, `insp:${o.id}:${field}`);
     else set({ w, h }, field);
-  }
-
-  /** Recuerda la selección del cuadro de texto para dar formato a esa parte. */
-  function trackSel(ta: HTMLTextAreaElement, id: string) {
-    editor.textSel = { id, from: ta.selectionStart, to: ta.selectionEnd };
-  }
-  /** Ctrl+B / I / U sobre la selección del cuadro de texto. */
-  function richKey(e: KeyboardEvent) {
-    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
-    const k = e.key.toLowerCase();
-    const flag = k === 'b' ? 'bold' : k === 'i' ? 'italic' : k === 'u' ? 'underline' : null;
-    if (!flag) return;
-    e.preventDefault();
-    trackSel(e.currentTarget as HTMLTextAreaElement, editor.single?.id ?? '');
-    editor.formatText({ toggle: flag });
   }
 
   const BALLOON_STYLES = ['speech', 'thought', 'shout', 'whisper', 'caption', 'jagged', 'rounded', 'scallop', 'blob', 'angular', 'impact', 'serrated'] as const;
@@ -81,182 +66,147 @@
       </label>
     </div>
 
-    <div class="grid5">
-      <NumberField label="X" value={o.x} onchange={(v) => set({ x: v }, 'x')} />
-      <NumberField label="Y" value={o.y} onchange={(v) => set({ y: v }, 'y')} />
-      <NumberField label={t('insp.w')} value={o.w} min={12} onchange={(v) => setSize(Math.max(12, v), o.h, 'w')} />
-      <NumberField label={t('insp.h')} value={o.h} min={12} onchange={(v) => setSize(o.w, Math.max(12, v), 'h')} />
-      <NumberField label={t('insp.rotation')} value={o.rotation} onchange={(v) => set({ rotation: v }, 'rotation')} />
-    </div>
-    {#if editor.styleMode && editor.layout.book}
-      <label class="block inline">
-        <span>{t('insp.only')}</span>
-        <select value={o.only ?? ''} onchange={(e) => set({ only: e.currentTarget.value || undefined }, 'only')}>
-          <option value="">{t('insp.onlyAll')}</option>
-          <option value="left">{t('insp.onlyLeft')}</option>
-          <option value="right">{t('insp.onlyRight')}</option>
-        </select>
-      </label>
-    {/if}
+    <!-- Común a todos los objetos -->
+    <InspSection id="common.position" title={t('insp.sec.position')}>
+      <div class="grid5">
+        <NumberField label="X" value={o.x} onchange={(v) => set({ x: v }, 'x')} />
+        <NumberField label="Y" value={o.y} onchange={(v) => set({ y: v }, 'y')} />
+        <NumberField label={t('insp.w')} value={o.w} min={12} onchange={(v) => setSize(Math.max(12, v), o.h, 'w')} />
+        <NumberField label={t('insp.h')} value={o.h} min={12} onchange={(v) => setSize(o.w, Math.max(12, v), 'h')} />
+        <NumberField label={t('insp.rotation')} value={o.rotation} onchange={(v) => set({ rotation: v }, 'rotation')} />
+      </div>
+      {#if editor.styleMode && editor.layout.book}
+        <label class="block inline">
+          <span>{t('insp.only')}</span>
+          <select value={o.only ?? ''} onchange={(e) => set({ only: e.currentTarget.value || undefined }, 'only')}>
+            <option value="">{t('insp.onlyAll')}</option>
+            <option value="left">{t('insp.onlyLeft')}</option>
+            <option value="right">{t('insp.onlyRight')}</option>
+          </select>
+        </label>
+      {/if}
+    </InspSection>
 
     {#if o.type === 'panel'}
       <InspSection id="panel.shape" title={t('insp.sec.shape')}>
-      <label class="block">
-        <span>{t('insp.shape')}</span>
-        <select value={o.shape} onchange={(e) => editor.setShape(o.id, e.currentTarget.value as PanelShape)}>
-          <option value="rect">{t('shape.rect')}</option>
-          <option value="ellipse">{t('shape.ellipse')}</option>
-          <option value="poly">{t('shape.poly')}</option>
-        </select>
-      </label>
-      {#if o.shape === 'poly'}
-        <p class="hint">
-          {t('insp.polyHint')}
-        </p>
-      {/if}
-      <FillField label={t('insp.fill')} value={o.fill} onchange={(v) => set({ fill: v }, 'fill')} />
-      <div class="grid2">
-        <ColorField label={t('insp.stroke')} value={o.stroke} onchange={(v) => set({ stroke: v }, 'stroke')} />
-        <NumberField label={t('insp.strokeWidth')} value={o.strokeWidth} min={0} onchange={(v) => set({ strokeWidth: Math.max(0, v) }, 'sw')} />
-      </div>
-      <BlendField value={o.blend} onchange={(v) => set({ blend: v }, 'blend')} />
+        <label class="block">
+          <span>{t('insp.shape')}</span>
+          <select value={o.shape} onchange={(e) => editor.setShape(o.id, e.currentTarget.value as PanelShape)}>
+            <option value="rect">{t('shape.rect')}</option>
+            <option value="ellipse">{t('shape.ellipse')}</option>
+            <option value="poly">{t('shape.poly')}</option>
+          </select>
+        </label>
+        <div class="buttons">
+          <button type="button" onclick={() => void importSvgOutline('panel')}>{t('insp.importSvg')}</button>
+        </div>
+        {#if o.shape === 'poly'}
+          <p class="hint">{t('insp.polyHint')}</p>
+        {/if}
+      </InspSection>
+      <InspSection id="panel.fill" title={t('insp.sec.fillStroke')}>
+        <FillField label={t('insp.fill')} value={o.fill} onchange={(v) => set({ fill: v }, 'fill')} />
+        <div class="grid2">
+          <ColorField label={t('insp.stroke')} value={o.stroke} onchange={(v) => set({ stroke: v }, 'stroke')} />
+          <NumberField label={t('insp.strokeWidth')} value={o.strokeWidth} min={0} onchange={(v) => set({ strokeWidth: Math.max(0, v) }, 'sw')} />
+        </div>
+        <BlendField value={o.blend} onchange={(v) => set({ blend: v }, 'blend')} />
       </InspSection>
       <InspSection id="panel.layers" title={t('insp.sec.layers')}>
         <LayersPanel panel={o} />
       </InspSection>
     {:else if o.type === 'image'}
       <InspSection id="image.main" title={t('insp.sec.image')}>
-      <RangeField label={t('insp.opacity')} value={o.opacity} min={0} max={1} onchange={(v) => set({ opacity: v }, 'opacity')} />
-      <BlendField value={o.blend} onchange={(v) => set({ blend: v }, 'blend')} />
-      <div class="buttons">
-        <button type="button" class:toggle={o.flipH} onclick={() => editor.flip('h')}>{t('act.edit.flipH')}</button>
-        <button type="button" class:toggle={o.flipV} onclick={() => editor.flip('v')}>{t('act.edit.flipV')}</button>
-      </div>
-      <button type="button" onclick={() => imageEditor.openCurrent()}>{t('img.edit')}</button>
+        <div class="buttons">
+          <button type="button" class:toggle={o.flipH} onclick={() => editor.flip('h')}>{t('act.edit.flipH')}</button>
+          <button type="button" class:toggle={o.flipV} onclick={() => editor.flip('v')}>{t('act.edit.flipV')}</button>
+          <button type="button" onclick={() => imageEditor.openCurrent()}>{t('img.edit')}</button>
+        </div>
+      </InspSection>
+      <InspSection id="image.look" title={t('insp.sec.appearance')}>
+        <RangeField label={t('insp.opacity')} value={o.opacity} min={0} max={1} onchange={(v) => set({ opacity: v }, 'opacity')} />
+        <BlendField value={o.blend} onchange={(v) => set({ blend: v }, 'blend')} />
       </InspSection>
       <InspSection id="image.fx" title={t('insp.sec.filters')} open={false}>
         <ImageFxEditor fx={o.fx} onchange={(fx) => set({ fx }, 'fx')} />
       </InspSection>
     {:else if o.type === 'balloon'}
       <InspSection id="balloon.text" title={t('insp.sec.text')}>
-      <label class="block">
-        <span>{t('insp.text')}</span>
-        <textarea rows="3" spellcheck="true" lang={editor.doc.textLang || i18n.lang} autocorrect="on" autocapitalize="sentences" value={o.text} oninput={(e) => { set({ text: e.currentTarget.value }, 'text'); trackSel(e.currentTarget, o.id); }} onselect={(e) => trackSel(e.currentTarget, o.id)} onkeyup={(e) => trackSel(e.currentTarget, o.id)} onmouseup={(e) => trackSel(e.currentTarget, o.id)} onkeydown={(e) => richKey(e)}></textarea>
-      </label>
-      <RichBar {o} />
+        <TextEdit {o} {set} />
       </InspSection>
-      <InspSection id="balloon.style" title={t('insp.sec.style')}>
-      <div class="grid2">
+      <InspSection id="balloon.font" title={t('insp.sec.typography')}>
+        <TypographyFields {o} {set} globalSize={gText} />
+        <ColorField label={t('insp.textColor')} value={o.color} onchange={(v) => set({ color: v }, 'color')} />
+        {#if o.style !== 'caption' && o.style !== 'jagged' && o.style !== 'shout' && o.style !== 'impact' && !o.vertical}
+          <RangeField label={t('insp.textMargin')} value={o.textMargin ?? 6} min={0} max={40} step={1} onchange={(v) => set({ textMargin: v }, 'tm')} />
+        {/if}
+      </InspSection>
+      <InspSection id="balloon.style" title={t('insp.sec.shape')}>
         <label class="block">
           <span>{t('insp.style')}</span>
           <select value={o.style} onchange={(e) => set({ style: e.currentTarget.value }, 'style')}>
             {#each BALLOON_STYLES as id}
               <option value={id}>{t(`balloon.style.${id}`)}</option>
             {/each}
+            {#if o.style === 'custom'}<option value="custom">{t('balloon.style.custom')}</option>{/if}
           </select>
         </label>
-        <label class="block">
-          <span>{t('insp.font')}</span>
-          <select value={o.fontFamily} onchange={(e) => set({ fontFamily: e.currentTarget.value }, 'font')}>
-            {#each fontFamilies() as f}
-              <option value={f}>{f}</option>
-            {/each}
-          </select>
-        </label>
-        <button type="button" class="fontbtn" onclick={() => (editor.showFonts = true)}>{t('fonts.manage')}</button>
-        <NumberField label={t('insp.fontSize')} value={o.fontSize} min={6} onchange={(v) => set({ fontSize: Math.max(6, v) }, 'fs')} />
-        {#if gText}<p class="hint">{t('insp.globalText', { size: Math.round(gText) })}</p>{/if}
-        <label class="block">
-          <span>{t('insp.align')}</span>
-          <select value={o.align} onchange={(e) => set({ align: e.currentTarget.value }, 'align')}>
-            <option value="left">{o.vertical ? t('align.top') : t('align.left')}</option>
-            <option value="center">{t('align.center')}</option>
-            <option value="right">{o.vertical ? t('align.bottom') : t('align.right')}</option>
-            {#if !o.vertical}<option value="justify">{t('align.justify')}</option>{/if}
-          </select>
-        </label>
-        <ColorField label={t('insp.textColor')} value={o.color} onchange={(v) => set({ color: v }, 'color')} />
+        <div class="buttons">
+          <button type="button" onclick={() => void importSvgOutline('balloon')}>{t('insp.importSvg')}</button>
+        </div>
+        {#if o.style === 'custom'}<p class="hint">{t('insp.customHint')}</p>{/if}
+        {#if o.style === 'serrated'}
+          <RangeField label={t('insp.toothLen')} value={o.toothLen ?? 0.09} min={0.03} max={0.3} step={0.01} onchange={(v) => set({ toothLen: v }, 'tl')} />
+          <RangeField label={t('insp.toothWidth')} value={o.toothWidth ?? 0.1} min={0.04} max={0.4} step={0.01} onchange={(v) => set({ toothWidth: v }, 'tww')} />
+        {/if}
+      </InspSection>
+      <InspSection id="balloon.fill" title={t('insp.sec.fillStroke')}>
         <FillField label={t('insp.balloonFill')} value={o.fill} onchange={(v) => set({ fill: v }, 'fill')} />
-        <ColorField label={t('insp.stroke')} value={o.stroke} onchange={(v) => set({ stroke: v }, 'stroke')} />
-        <NumberField label={t('insp.strokeWidth')} value={o.strokeWidth} min={0} onchange={(v) => set({ strokeWidth: Math.max(0, v) }, 'sw')} />
-      </div>
-      <div class="checks">
-        <label><input type="checkbox" checked={o.bold} onchange={(e) => set({ bold: e.currentTarget.checked }, 'bold')} /> {t('insp.bold')}</label>
-        <label><input type="checkbox" checked={o.italic} onchange={(e) => set({ italic: e.currentTarget.checked }, 'italic')} /> {t('insp.italic')}</label>
-        <label><input type="checkbox" checked={!!o.vertical} onchange={(e) => set({ vertical: e.currentTarget.checked }, 'vertical')} /> {t('insp.vertical')}</label>
-      </div>
-      {#if o.style !== 'caption' && o.style !== 'jagged' && o.style !== 'shout' && o.style !== 'impact' && !o.vertical}
-        <RangeField label={t('insp.textMargin')} value={o.textMargin ?? 6} min={0} max={40} step={1} onchange={(v) => set({ textMargin: v }, 'tm')} />
-      {/if}
-      {#if o.style === 'serrated'}
-        <RangeField label={t('insp.toothLen')} value={o.toothLen ?? 0.09} min={0.03} max={0.3} step={0.01} onchange={(v) => set({ toothLen: v }, 'tl')} />
-        <RangeField label={t('insp.toothWidth')} value={o.toothWidth ?? 0.1} min={0.04} max={0.4} step={0.01} onchange={(v) => set({ toothWidth: v }, 'tww')} />
-      {/if}
+        <div class="grid2">
+          <ColorField label={t('insp.stroke')} value={o.stroke} onchange={(v) => set({ stroke: v }, 'stroke')} />
+          <NumberField label={t('insp.strokeWidth')} value={o.strokeWidth} min={0} onchange={(v) => set({ strokeWidth: Math.max(0, v) }, 'sw')} />
+        </div>
       </InspSection>
       {#if TAIL_STYLES.includes(o.style)}
         <InspSection id="balloon.tail" title={t('insp.tail')} open={false}>
-        <RangeField label={t('insp.tailWidth')} value={o.tailWidth ?? 1} min={0.1} max={3} step={0.05} onchange={(v) => set({ tailWidth: v }, 'tw')} />
-        <RangeField label={t('insp.tailCurve')} value={o.tailCurve ?? 0} min={-1} max={1} step={0.02} onchange={(v) => set({ tailCurve: v }, 'tc')} />
-        <div class="buttons">
-          <button type="button" onclick={() => set({ tailWidth: 1, tailCurve: 0 }, 'tail-reset')}>{t('insp.tailReset')}</button>
-          <button type="button" onclick={() => set({ tailOx: 0, tailOy: 0 }, 'tail-origin')}>{t('insp.tailOriginReset')}</button>
-        </div>
-        <p class="hint">{t('insp.tailHint')}</p>
+          <RangeField label={t('insp.tailWidth')} value={o.tailWidth ?? 1} min={0.1} max={3} step={0.05} onchange={(v) => set({ tailWidth: v }, 'tw')} />
+          <RangeField label={t('insp.tailCurve')} value={o.tailCurve ?? 0} min={-1} max={1} step={0.02} onchange={(v) => set({ tailCurve: v }, 'tc')} />
+          <div class="buttons">
+            <button type="button" onclick={() => set({ tailWidth: 1, tailCurve: 0 }, 'tail-reset')}>{t('insp.tailReset')}</button>
+            <button type="button" onclick={() => set({ tailOx: 0, tailOy: 0 }, 'tail-origin')}>{t('insp.tailOriginReset')}</button>
+          </div>
+          <p class="hint">{t('insp.tailHint')}</p>
         </InspSection>
       {/if}
       {#if linkChoices.length > 0 || o.link}
         <InspSection id="balloon.link" title={t('insp.link')} open={false}>
-        <label class="block">
-          <span>{t('insp.linkTo')}</span>
-          <select value={o.link?.to ?? ''} onchange={(e) => setLink(e.currentTarget.value, o.link?.mode ?? 'tail')}>
-            <option value="">{t('insp.linkNone')}</option>
-            {#each linkChoices as b, i (b.id)}
-              <option value={b.id}>{i + 1}. {b.type === 'balloon' ? b.text.slice(0, 24) : ''}</option>
-            {/each}
-          </select>
-        </label>
-        {#if o.link}
           <label class="block">
-            <span>{t('insp.linkMode')}</span>
-            <select value={o.link.mode} onchange={(e) => setLink(o.link!.to, e.currentTarget.value as 'tail' | 'merge')}>
-              <option value="tail">{t('insp.linkTail')}</option>
-              <option value="merge">{t('insp.linkMerge')}</option>
+            <span>{t('insp.linkTo')}</span>
+            <select value={o.link?.to ?? ''} onchange={(e) => setLink(e.currentTarget.value, o.link?.mode ?? 'tail')}>
+              <option value="">{t('insp.linkNone')}</option>
+              {#each linkChoices as b, i (b.id)}
+                <option value={b.id}>{i + 1}. {b.type === 'balloon' ? b.text.slice(0, 24) : ''}</option>
+              {/each}
             </select>
           </label>
-          <p class="hint">{t('insp.linkHint')}</p>
-        {/if}
+          {#if o.link}
+            <label class="block">
+              <span>{t('insp.linkMode')}</span>
+              <select value={o.link.mode} onchange={(e) => setLink(o.link!.to, e.currentTarget.value as 'tail' | 'merge')}>
+                <option value="tail">{t('insp.linkTail')}</option>
+                <option value="merge">{t('insp.linkMerge')}</option>
+              </select>
+            </label>
+            <p class="hint">{t('insp.linkHint')}</p>
+          {/if}
         </InspSection>
       {/if}
     {:else if o.type === 'text'}
       <InspSection id="text.text" title={t('insp.sec.text')}>
-      <label class="block">
-        <span>{t('insp.text')}</span>
-        <textarea rows="3" spellcheck="true" lang={editor.doc.textLang || i18n.lang} autocorrect="on" autocapitalize="sentences" value={o.text} oninput={(e) => { set({ text: e.currentTarget.value }, 'text'); trackSel(e.currentTarget, o.id); }} onselect={(e) => trackSel(e.currentTarget, o.id)} onkeyup={(e) => trackSel(e.currentTarget, o.id)} onmouseup={(e) => trackSel(e.currentTarget, o.id)} onkeydown={(e) => richKey(e)}></textarea>
-      </label>
-      <RichBar {o} />
+        <TextEdit {o} {set} />
       </InspSection>
-      <InspSection id="text.font" title={t('insp.sec.font')}>
-      <div class="grid2">
-        <label class="block">
-          <span>{t('insp.font')}</span>
-          <select value={o.fontFamily} onchange={(e) => set({ fontFamily: e.currentTarget.value }, 'font')}>
-            {#each fontFamilies() as f}
-              <option value={f}>{f}</option>
-            {/each}
-          </select>
-        </label>
-        <button type="button" class="fontbtn" onclick={() => (editor.showFonts = true)}>{t('fonts.manage')}</button>
-        <NumberField label={t('insp.fontSize')} value={o.fontSize} min={6} onchange={(v) => set({ fontSize: Math.max(6, v) }, 'fs')} />
-        {#if gText && !o.role}<p class="hint">{t('insp.globalText', { size: Math.round(gText) })}</p>{/if}
-        <label class="block">
-          <span>{t('insp.align')}</span>
-          <select value={o.align} onchange={(e) => set({ align: e.currentTarget.value }, 'align')}>
-            <option value="left">{o.vertical ? t('align.top') : t('align.left')}</option>
-            <option value="center">{t('align.center')}</option>
-            <option value="right">{o.vertical ? t('align.bottom') : t('align.right')}</option>
-            {#if !o.vertical}<option value="justify">{t('align.justify')}</option>{/if}
-          </select>
-        </label>
+      <InspSection id="text.font" title={t('insp.sec.typography')}>
+        <TypographyFields {o} {set} globalSize={o.role ? undefined : gText} />
         <label class="block">
           <span>{t('insp.textRole')}</span>
           <select value={o.role ?? 'normal'} onchange={(e) => set({ role: e.currentTarget.value === 'normal' ? undefined : e.currentTarget.value }, 'role')}>
@@ -265,80 +215,82 @@
             <option value="sfx">{t('role.sfx')}</option>
           </select>
         </label>
+      </InspSection>
+      <InspSection id="text.colors" title={t('insp.sec.colors')}>
         <FillField
           label={t('insp.color')}
           value={o.fill ?? o.color}
           plain
           onchange={(v) => (typeof v === 'string' ? set({ color: v, fill: undefined }, 'color') : set({ fill: v }, 'tfill'))}
         />
-        <ColorField label={t('insp.outline')} value={o.outline} onchange={(v) => set({ outline: v }, 'outline')} />
-        <NumberField label={t('insp.outlineWidth')} value={o.outlineWidth} min={0} onchange={(v) => set({ outlineWidth: Math.max(0, v) }, 'ow')} />
-      </div>
+        <div class="grid2">
+          <ColorField label={t('insp.outline')} value={o.outline} onchange={(v) => set({ outline: v }, 'outline')} />
+          <NumberField label={t('insp.outlineWidth')} value={o.outlineWidth} min={0} onchange={(v) => set({ outlineWidth: Math.max(0, v) }, 'ow')} />
+        </div>
       </InspSection>
       <InspSection id="text.warp" title={t('insp.warp')} open={false}>
-      <label class="block">
-        <span>{t('insp.warp')}</span>
-        <select
-          value={o.warp?.kind ?? 'none'}
-          onchange={(e) => {
-            const k = e.currentTarget.value;
-            set({ warp: k === 'none' ? undefined : { kind: k, amount: o.warp?.amount || 50 } }, 'warp');
-          }}
-        >
-          <option value="none">{t('warp.none')}</option>
-          <option value="arc">{t('warp.arc')}</option>
-          <option value="wave">{t('warp.wave')}</option>
-          <option value="bulge">{t('warp.bulge')}</option>
-          <option value="perspective">{t('warp.perspective')}</option>
-        </select>
-      </label>
-      {#if o.warp}
-        <RangeField label={t('insp.warpAmount')} value={o.warp.amount} min={-100} max={100} step={1} onchange={(v) => set({ warp: { kind: o.warp!.kind, amount: v } }, 'warpAmt')} />
-        {#if o.vertical}<p class="hint">{t('warp.verticalHint')}</p>{/if}
-      {/if}
+        <label class="block">
+          <span>{t('insp.warp')}</span>
+          <select
+            value={o.warp?.kind ?? 'none'}
+            onchange={(e) => {
+              const k = e.currentTarget.value;
+              set({ warp: k === 'none' ? undefined : { kind: k, amount: o.warp?.amount || 50 } }, 'warp');
+            }}
+          >
+            <option value="none">{t('warp.none')}</option>
+            <option value="arc">{t('warp.arc')}</option>
+            <option value="wave">{t('warp.wave')}</option>
+            <option value="bulge">{t('warp.bulge')}</option>
+            <option value="perspective">{t('warp.perspective')}</option>
+          </select>
+        </label>
+        {#if o.warp}
+          <RangeField label={t('insp.warpAmount')} value={o.warp.amount} min={-100} max={100} step={1} onchange={(v) => set({ warp: { kind: o.warp!.kind, amount: v } }, 'warpAmt')} />
+          {#if o.vertical}<p class="hint">{t('warp.verticalHint')}</p>{/if}
+        {/if}
       </InspSection>
-      <div class="checks">
-        <label><input type="checkbox" checked={o.bold} onchange={(e) => set({ bold: e.currentTarget.checked }, 'bold')} /> {t('insp.bold')}</label>
-        <label><input type="checkbox" checked={o.italic} onchange={(e) => set({ italic: e.currentTarget.checked }, 'italic')} /> {t('insp.italic')}</label>
-        <label><input type="checkbox" checked={!!o.vertical} onchange={(e) => set({ vertical: e.currentTarget.checked }, 'vertical')} /> {t('insp.vertical')}</label>
-      </div>
     {:else if o.type === 'pattern'}
       <InspSection id="pattern.main" title={t('insp.sec.pattern')}>
-      <label class="block">
-        <span>{t('insp.kind')}</span>
-        <select value={o.kind} onchange={(e) => set({ kind: e.currentTarget.value }, 'kind')}>
-          <optgroup label={t('res.tab.patterns')}>
-            {#each listPatterns() as p (p.kind)}
-              <option value={p.kind}>{patternName(p.kind)}</option>
-            {/each}
-          </optgroup>
-          <optgroup label={t('res.tab.textures')}>
-            {#each listTextures() as p (p.kind)}
-              <option value={p.kind}>{patternName(p.kind)}</option>
-            {/each}
-          </optgroup>
-        </select>
-      </label>
-      <div class="grid2">
-        <ColorField label={t('insp.color')} value={o.color} onchange={(v) => set({ color: v }, 'color')} />
-        <ColorField label={t('insp.fill')} value={o.bg} optional onchange={(v) => set({ bg: v }, 'bg')} />
-      </div>
-      <RangeField label={t('insp.scale')} value={o.scale} min={0.3} max={4} onchange={(v) => set({ scale: v }, 'scale')} />
-      <RangeField label={t('insp.opacity')} value={o.opacity} min={0} max={1} onchange={(v) => set({ opacity: v }, 'opacity')} />
-      <BlendField value={o.blend} onchange={(v) => set({ blend: v }, 'blend')} />
-      {#if usesSeed(o.kind)}
-        <RangeField label={t('insp.amount')} value={o.amount ?? 0.5} min={0} max={1} onchange={(v) => set({ amount: v }, 'amount')} />
-        <div class="buttons">
-          <button type="button" onclick={() => set({ seed: (o.seed ?? 0) + 1 }, 'seed')}>{t('insp.vary')}</button>
+        <label class="block">
+          <span>{t('insp.kind')}</span>
+          <select value={o.kind} onchange={(e) => set({ kind: e.currentTarget.value }, 'kind')}>
+            <optgroup label={t('res.tab.patterns')}>
+              {#each listPatterns() as p (p.kind)}
+                <option value={p.kind}>{patternName(p.kind)}</option>
+              {/each}
+            </optgroup>
+            <optgroup label={t('res.tab.textures')}>
+              {#each listTextures() as p (p.kind)}
+                <option value={p.kind}>{patternName(p.kind)}</option>
+              {/each}
+            </optgroup>
+          </select>
+        </label>
+        <RangeField label={t('insp.scale')} value={o.scale} min={0.3} max={4} onchange={(v) => set({ scale: v }, 'scale')} />
+        {#if usesSeed(o.kind)}
+          <RangeField label={t('insp.amount')} value={o.amount ?? 0.5} min={0} max={1} onchange={(v) => set({ amount: v }, 'amount')} />
+          <div class="buttons">
+            <button type="button" onclick={() => set({ seed: (o.seed ?? 0) + 1 }, 'seed')}>{t('insp.vary')}</button>
+          </div>
+        {/if}
+      </InspSection>
+      <InspSection id="pattern.colors" title={t('insp.sec.colors')}>
+        <div class="grid2">
+          <ColorField label={t('insp.color')} value={o.color} onchange={(v) => set({ color: v }, 'color')} />
+          <ColorField label={t('insp.fill')} value={o.bg} optional onchange={(v) => set({ bg: v }, 'bg')} />
         </div>
-      {/if}
+      </InspSection>
+      <InspSection id="pattern.look" title={t('insp.sec.appearance')}>
+        <RangeField label={t('insp.opacity')} value={o.opacity} min={0} max={1} onchange={(v) => set({ opacity: v }, 'opacity')} />
+        <BlendField value={o.blend} onchange={(v) => set({ blend: v }, 'blend')} />
       </InspSection>
     {/if}
     <InspSection id="distort" title={t('insp.distort')} open={false}>
-    <RangeField label={t('insp.distortAmount')} value={o.distort?.amount ?? 0} min={0} max={40} step={0.5} onchange={(v) => set({ distort: v > 0 ? { amount: v, size: o.distort?.size ?? 40 } : undefined }, 'distort')} />
-    {#if o.distort}
-      <RangeField label={t('insp.distortSize')} value={o.distort.size} min={6} max={200} step={1} onchange={(v) => set({ distort: { amount: o.distort!.amount, size: v } }, 'distortSize')} />
-    {/if}
+      <RangeField label={t('insp.distortAmount')} value={o.distort?.amount ?? 0} min={0} max={40} step={0.5} onchange={(v) => set({ distort: v > 0 ? { amount: v, size: o.distort?.size ?? 40 } : undefined }, 'distort')} />
+      {#if o.distort}
+        <RangeField label={t('insp.distortSize')} value={o.distort.size} min={6} max={200} step={1} onchange={(v) => set({ distort: { amount: o.distort!.amount, size: v } }, 'distortSize')} />
+      {/if}
     </InspSection>
   {:else if editor.selection.length > 1}
     <h3>{t('insp.multi')}</h3>
@@ -447,21 +399,9 @@
     font-size: 0.9231rem;
     color: var(--muted);
   }
-  .block select,
-  .block textarea {
+  .block select {
     color: var(--text);
     width: 100%;
-    resize: vertical;
-  }
-  .checks {
-    display: flex;
-    gap: 1.0769rem;
-    font-size: 0.9231rem;
-  }
-  .checks label {
-    display: flex;
-    align-items: center;
-    gap: 0.3077rem;
   }
   .hint {
     margin: 0;
@@ -496,11 +436,5 @@
     background: var(--panel-2);
     border: 1px solid var(--border);
     border-radius: 0.3077rem;
-  }
-  .fontbtn {
-    grid-column: 1 / -1;
-    justify-self: start;
-    padding: 0.15rem 0.6rem;
-    font-size: 0.9231rem;
   }
 </style>

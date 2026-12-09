@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { balloonGeometry, tailFrame, TAIL_STYLES } from './balloon';
 import { pointInPoly } from '../model/geometry';
-import { scallopPoly, cutPolygon, ellipseExitAngle, polyBounds, rayHit, shapePoly, spanAt, type ShapeKind } from './balloonShapes';
+import { customPoly, scallopPoly, cutPolygon, ellipseExitAngle, polyBounds, rayHit, shapePoly, spanAt, type ShapeKind } from './balloonShapes';
 import { fitContourText } from './contourText';
 import { ellipsePoly } from './balloonShapes';
 import { cloneWithNewIds } from '../model/scale';
@@ -158,5 +158,30 @@ describe('globos encadenados', () => {
     const [a, b] = c.objects as BalloonObj[];
     expect(a.link!.to).toBe(b.id);
     expect(b.id).not.toBe('b');
+  });
+});
+
+describe('globo con contorno propio (custom)', () => {
+  const tri = [{ x: 0.5, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+  const base = { style: 'custom' as const, w: 200, h: 100, tailX: 0, tailY: 0, strokeWidth: 4, shape: tri };
+
+  it('el polígono ocupa la caja menos el margen del trazo', () => {
+    const poly = customPoly(200, 100, 2, tri);
+    expect(poly[0]).toEqual({ x: 100, y: 2 });
+    expect(poly[1]).toEqual({ x: 198, y: 98 });
+  });
+
+  it('sin vértices válidos cae a cuadrado redondeado en vez de romperse', () => {
+    expect(customPoly(200, 100, 2, undefined).length).toBeGreaterThan(4);
+    expect(customPoly(200, 100, 2, [{ x: 0, y: 0 }]).length).toBeGreaterThan(4);
+  });
+
+  it('balloonGeometry: sin cola dibuja el contorno; con cola dentro del polígono sale la punta', () => {
+    const g0 = balloonGeometry(base);
+    expect(g0.hasTail).toBe(false);
+    expect(g0.d.startsWith('M 100 2')).toBe(true);
+    expect(g0.contour?.length).toBe(3);
+    const g1 = balloonGeometry({ ...base, tailX: 0, tailY: 80 });
+    expect(g1.hasTail).toBe(true);
   });
 });

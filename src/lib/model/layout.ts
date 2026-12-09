@@ -96,6 +96,13 @@ export function partnerIndex(l: Layout, index: number, count: number): number | 
   return p >= 0 && p < count ? p : null;
 }
 
+/** Las dos páginas de la doble página que contiene `index`, como [izquierda, derecha]; null si no hay libro o no tiene pareja. */
+export function spreadPages(l: Layout, index: number, count: number): [number, number] | null {
+  const p = partnerIndex(l, index, count);
+  if (p === null) return null;
+  return pageSide(l, index) === 'left' ? [index, p] : [p, index];
+}
+
 /** Márgenes izquierdo/derecho reales según el lado de la página. Sin libro: interior = izquierda. */
 export function sideMargins(l: Layout, side: Side | null): { left: number; right: number; top: number; bottom: number } {
   const { inner, outer, top, bottom } = l.margins;
@@ -219,4 +226,22 @@ export function exportPlan(pageW: number, pageH: number, ppi: number, bleed: num
     pxH: Math.round(fullH * scale),
     bleed
   };
+}
+
+/**
+ * Plan de una doble página: dos páginas juntas, con el sangrado solo por fuera (no en el lomo).
+ * La escala sale de la imagen completa, así que respeta los mismos límites del lienzo que una página.
+ */
+export function spreadPlan(pageW: number, pageH: number, ppi: number, bleed: number): ExportPlan {
+  return exportPlan(pageW * 2, pageH, ppi, bleed);
+}
+
+/**
+ * Cómo se pegan dos lienzos de página (cada uno con sangrado alrededor) para formar la doble página:
+ * de la izquierda se quita el sangrado del lomo (derecha) y de la derecha el de la izquierda.
+ */
+export function spreadSlices(canvasW: number, bleedPx: number): { srcW: number; leftX: number; rightX: number; rightSrcX: number; width: number } {
+  const b = Math.max(0, Math.min(bleedPx, Math.floor(canvasW / 2)));
+  const srcW = canvasW - b;
+  return { srcW, leftX: 0, rightSrcX: b, rightX: srcW, width: srcW * 2 };
 }

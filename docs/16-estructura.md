@@ -31,7 +31,7 @@ src/
       shell/      Marco de la app: MenuBar, Toolbar, StatusBar, MobileApp
       panels/     Paneles laterales: PageList, ResourcePanel(+Preview), Inspector(+InspSection), LayersPanel
       dialogs/    Ventanas modales (*Dialog), ImageEditor y DocBody
-      fields/     Campos reutilizables del inspector (número, color, rango, relleno, degradado…)
+      fields/     Campos reutilizables del inspector (número, color, rango, relleno, degradado, TextEdit, TypographyFields…)
       ui/         Piezas genéricas: Dialog, Sheet, Splitter, SelectPopup, ContextMenu, Icon…
     app/         Estado y servicios de la aplicación (no del documento)
       actions.ts          Lista única de comandos: alimenta menús, atajos y barra
@@ -45,6 +45,7 @@ src/
       exporters.ts        PNG, PDF, PDF de impresión CMYK, TIFF, CBZ
       pdf.ts, cmyk.ts, pngmeta.ts, images.ts, templates.ts, fileActions.ts,
       textCsv.ts          Textos ↔ CSV (corregir/traducir fuera de la app)
+      svgShape.ts         Contorno de un SVG como polígono (forma de viñeta/globo)
     resources/   Contenido ofrecido en el panel derecho
       registry.ts         Pestañas e ítems como datos
       patternLib.ts, patternFiles.ts, stock.ts, stockTree.ts, names.ts

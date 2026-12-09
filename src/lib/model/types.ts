@@ -243,7 +243,9 @@ export type BalloonStyle =
   | 'blob'
   | 'angular'
   | 'impact'
-  | 'serrated';
+  | 'serrated'
+  /** Contorno propio importado de un SVG: vértices en `BalloonObj.shape`. */
+  | 'custom';
 
 export interface BalloonObj extends Base, TextStyle {
   type: 'balloon';
@@ -261,6 +263,8 @@ export interface BalloonObj extends Base, TextStyle {
   /** Picos de sierra (estilo 'serrated'): largo y ancho como fracción del lado menor del globo. */
   toothLen?: number;
   toothWidth?: number;
+  /** Contorno (solo `style: 'custom'`): vértices en fracciones de la caja, como `PanelObj.points`. */
+  shape?: Pt[];
   /** Margen (px) entre el texto y el contorno. Falta = el predeterminado. */
   textMargin?: number;
   /** Formato por partes del texto (negrita, color, fuente…). */

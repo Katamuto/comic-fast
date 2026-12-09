@@ -37,6 +37,7 @@ import { scaleGlobals } from './globals';
 import { userFonts } from '../render/userFonts.svelte';
 import { makeProxy, VIEW_MAX, THUMB_MAX } from '../imageedit/proxy';
 import { bytesToBlob, imageSize, mimeFromName, svgIntrinsicSize } from '../io/images';
+import { fitAspect, type SvgOutline } from '../io/svgShape';
 import { scallopPoly } from '../render/balloonShapes';
 import { applyFormat, shiftSpans, toggleFlag, type FmtKey } from '../render/richText';
 import { DEFAULT_GRID, type GridSpec } from './grid';
@@ -1410,6 +1411,31 @@ class Editor {
     const p: Patch = { shape };
     if (shape === 'poly') p.points = o.shape === 'ellipse' ? ellipsePoints(16) : unitSquare();
     this.patch([panelId], p);
+  }
+
+  /**
+   * Usa el contorno de un SVG (ver io/svgShape.ts) como forma de la viñeta. La caja se ajusta a la proporción
+   * del dibujo, sin salirse de la actual y manteniendo el centro; las capas de imagen acompañan el cambio.
+   */
+  setPanelOutline(panelId: ID, outline: SvgOutline): void {
+    const o = this.panelById(panelId);
+    if (!o) return;
+    const { w, h } = fitAspect(o.w, o.h, outline.aspect);
+    const x = o.x + (o.w - w) / 2;
+    const y = o.y + (o.h - h) / 2;
+    this.patch(
+      [panelId],
+      { shape: 'poly', points: outline.points, x, y, w, h, layers: scaleLayers($state.snapshot(o.layers) as typeof o.layers, w / o.w, h / o.h) },
+      undefined
+    );
+  }
+
+  /** Usa el contorno de un SVG como forma del globo (estilo «custom»); la caja se ajusta a su proporción. */
+  setBalloonOutline(balloonId: ID, outline: SvgOutline): void {
+    const o = this.find(balloonId);
+    if (!o || o.type !== 'balloon') return;
+    const { w, h } = fitAspect(o.w, o.h, outline.aspect);
+    this.patch([balloonId], { style: 'custom', shape: outline.points, x: o.x + (o.w - w) / 2, y: o.y + (o.h - h) / 2, w, h }, undefined);
   }
 
   /** Cambia el contorno de la viñeta por uno de arcos de nube (ajustado a su caja actual). */

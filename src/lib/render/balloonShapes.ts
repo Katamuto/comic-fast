@@ -8,13 +8,15 @@ import { clamp } from '../model/geometry';
 import type { Pt } from '../model/types';
 export type { Pt };
 
-export type ShapeKind = 'rounded' | 'scallop' | 'blob' | 'angular' | 'impact' | 'serrated';
+export type ShapeKind = 'rounded' | 'scallop' | 'blob' | 'angular' | 'impact' | 'serrated' | 'custom';
 
 export interface ShapeOpts {
   /** Largo de los picos de sierra, como fracción del lado menor (0.03…0.3). */
   toothLen?: number;
   /** Ancho de los picos, como fracción del lado menor (0.04…0.4). */
   toothWidth?: number;
+  /** Vértices del contorno propio (solo 'custom'), en fracciones de la caja. */
+  points?: Pt[];
 }
 
 /** Número pseudoaleatorio estable (0…1): el mismo globo siempre sale igual. */
@@ -233,6 +235,14 @@ export function serratedPoly(w: number, h: number, inset: number, o: ShapeOpts =
   return out;
 }
 
+/** Contorno propio: sus vértices (0…1) estirados a la caja menos el margen del trazo. Sin vértices válidos, cuadrado redondeado. */
+export function customPoly(w: number, h: number, inset: number, points?: Pt[]): Pt[] {
+  if (!points || points.length < 3) return roundedPoly(w, h, inset);
+  const iw = Math.max(1, w - 2 * inset);
+  const ih = Math.max(1, h - 2 * inset);
+  return points.map((p) => ({ x: inset + p.x * iw, y: inset + p.y * ih }));
+}
+
 export function shapePoly(kind: ShapeKind, w: number, h: number, inset: number, opts: ShapeOpts = {}): Pt[] {
   const cx = w / 2;
   const cy = h / 2;
@@ -251,6 +261,8 @@ export function shapePoly(kind: ShapeKind, w: number, h: number, inset: number, 
       return impactPoly(cx, cy, rx, ry);
     case 'serrated':
       return serratedPoly(w, h, inset, opts);
+    case 'custom':
+      return customPoly(w, h, inset, opts.points);
   }
 }
 

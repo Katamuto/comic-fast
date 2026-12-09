@@ -77,6 +77,8 @@ export const actions: Action[] = [
       editor.showExport = true;
     }
   },
+  { id: 'shape.panelSvg', label: () => t('act.shape.panelSvg'), run: () => files.importSvgOutline('panel') },
+  { id: 'shape.balloonSvg', label: () => t('act.shape.balloonSvg'), run: () => files.importSvgOutline('balloon') },
   { id: 'file.exportTexts', label: () => t('act.file.exportTexts'), run: () => files.exportTextsCsv() },
   { id: 'file.importTexts', label: () => t('act.file.importTexts'), run: () => files.importTextsCsv() },
   { id: 'file.exportCbz', label: () => t('act.file.exportCbz'), run: () => files.exportAllCbz() },
@@ -383,7 +385,7 @@ export const menus: Menu[] = [
       'edit.undo', 'edit.redo', '-', 'edit.cut', 'edit.copy', 'edit.paste', 'edit.duplicate', 'edit.delete', 'edit.selectAll', '-',
       'edit.front', 'edit.forward', 'edit.backward', 'edit.back', '-',
       'edit.lock', '-',
-      'edit.layerMode', 'panel.toPolygon', 'panel.cloud', 'edit.editImage', 'edit.flipH', 'edit.flipV', 'edit.distribute', '-', 'edit.linkTail', 'edit.linkMerge', 'edit.unlink', '-', 'edit.intoPanel', 'edit.outOfPanel', '-', 'panel.cut', 'panel.split', 'panel.gutters', 'panel.union', 'panel.intersect', 'panel.difference', 'panel.exclude'
+      'edit.layerMode', 'panel.toPolygon', 'panel.cloud', 'shape.panelSvg', 'shape.balloonSvg', 'edit.editImage', 'edit.flipH', 'edit.flipV', 'edit.distribute', '-', 'edit.linkTail', 'edit.linkMerge', 'edit.unlink', '-', 'edit.intoPanel', 'edit.outOfPanel', '-', 'panel.cut', 'panel.split', 'panel.gutters', 'panel.union', 'panel.intersect', 'panel.difference', 'panel.exclude'
     ]
   },
   {

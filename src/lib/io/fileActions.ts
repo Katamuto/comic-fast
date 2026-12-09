@@ -6,11 +6,13 @@ import { editor } from '../model/store.svelte';
 import type { Asset } from '../model/types';
 import { decodeProject, encodeProject } from './cfast';
 import type { PageFailure } from './render';
-import { exportCbz, exportPagePng, exportPdf, exportPrintPdf, exportTiffZip, planFor, type ExportOptions } from './exporters';
+import { exportCbz, exportPagePng, exportPdf, exportPrintPdf, exportTiffZip, planFor, spreadOf, type ExportOptions } from './exporters';
 import { IMAGE_EXTENSIONS, mimeFromName } from './images';
 import { t, errorText, i18n } from '../i18n/index.svelte';
 import { userFonts } from '../render/userFonts.svelte';
 import { FONT_EXTENSIONS } from '../render/fontFiles';
+import { outlineFromSvg } from './svgShape';
+import { balloon, panel } from '../model/defaults';
 import { csvSeparatorFor, extractTexts, planImport, toCsv } from './textCsv';
 import { readTemplate, templateName, type TemplateDef } from './templates';
 import { alertDialog, confirmDialog, openFiles, readDroppedFile, saveFile, takeOpenedFiles, type FileFilter } from './platform';
@@ -193,8 +195,9 @@ async function withProgress<T>(label: string, work: (set: (done: number, total: 
   }
 }
 
+/** PNG de la página actual; si se están viendo las dos páginas juntas, de la doble página completa. */
 export function exportCurrentPng(): Promise<void> {
-  return runExport('png', { pages: [editor.pageIndex] });
+  return runExport('png', { pages: [editor.pageIndex], spread: editor.spreadOn });
 }
 
 export function exportAllPdf(): Promise<void> {
@@ -214,6 +217,7 @@ export function runExport(kind: ExportKind, options: ExportOptions): Promise<voi
     const opts: ExportOptions = { ...options, failures };
     const doc = editor.snapshot();
     const plan = planFor(doc, kind === 'printPdf' || kind === 'tiff' ? { ...opts, bleed: opts.bleed ?? true } : opts);
+    // (para PNG con `spread`, planFor ya calcula la escala de la imagen doble)
     if (plan.capped) editor.status = t('export.capped', { ppi: plan.effectivePpi });
     const progress = (set: (d: number, total: number, l?: string) => void) => (d: number, total: number) => {
       set(d, total, d >= total ? t('progress.assembling') : t('progress.pageOf', { d: d + 1, total }));
@@ -224,7 +228,8 @@ export function runExport(kind: ExportKind, options: ExportOptions): Promise<voi
     if (kind === 'png') {
       const i = opts.pages?.[0] ?? editor.pageIndex;
       bytes = await withProgress(t('progress.page'), () => exportPagePng(doc, i, editor.assets, opts));
-      name = `${baseTitle()}-${t('export.pageWord')}-${i + 1}.png`;
+      const pair = spreadOf(doc, i, opts);
+      name = pair ? `${baseTitle()}-${t('export.spreadWord')}-${pair[0] + 1}-${pair[1] + 1}.png` : `${baseTitle()}-${t('export.pageWord')}-${i + 1}.png`;
       filter = [{ name: t('file.filter.png'), extensions: ['png'] }];
     } else if (kind === 'pdf') {
       bytes = await withProgress(t('progress.pdf'), (set) => exportPdf(doc, editor.assets, baseTitle(), progress(set), opts));
@@ -287,5 +292,31 @@ export function importTextsCsv(): Promise<void> {
     if (plan.notFound.length > 0) lines.push(t('csv.notFound', { n: plan.notFound.length, lines: plan.notFound.slice(0, 10).join(', ') }));
     editor.status = lines[0];
     await alertDialog(lines.join('\n\n'));
+  });
+}
+
+// --- Contorno desde un SVG (formas propias de viñeta y globo) -----------------
+
+const svgFilter = (): FileFilter[] => [{ name: t('file.filter.svg'), extensions: ['svg'] }];
+
+/**
+ * Elige un SVG y usa su contorno como forma de la viñeta o del globo seleccionado. Si no hay uno de ese tipo
+ * seleccionado, crea uno nuevo en el centro de la página con la forma del SVG.
+ */
+export function importSvgOutline(kind: 'panel' | 'balloon'): Promise<void> {
+  return guarded(async () => {
+    const [file] = await openFiles(svgFilter(), false);
+    if (!file) return;
+    const outline = outlineFromSvg(new TextDecoder('utf-8').decode(file.bytes));
+    let target = editor.single;
+    if (!target || target.type !== kind) {
+      const side = Math.round(Math.min(editor.doc.pageW, editor.doc.pageH) * 0.4);
+      const box = { x: Math.round((editor.doc.pageW - side) / 2), y: Math.round((editor.doc.pageH - side) / 2), w: side, h: side };
+      [target] = editor.addObjects([kind === 'panel' ? panel(box) : balloon(box, { text: t('shape.sample') })]);
+    }
+    if (!target) return;
+    if (kind === 'panel') editor.setPanelOutline(target.id, outline);
+    else editor.setBalloonOutline(target.id, outline);
+    editor.status = t('shape.applied', { n: outline.points.length });
   });
 }

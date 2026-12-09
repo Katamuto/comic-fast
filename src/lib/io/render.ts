@@ -14,7 +14,7 @@ import PageSvg from '../components/canvas/PageSvg.svelte';
 import { FONT_FACES, loadFonts } from '../render/fonts.svelte';
 import { userFonts } from '../render/userFonts.svelte';
 import { pageInfo, pageSpill } from '../model/style';
-import { pageSide, resolveLayout } from '../model/layout';
+import { pageSide, resolveLayout, spreadSlices } from '../model/layout';
 import { bytesToBase64, mimeFromName } from './images';
 import { IMAGE_TEXTURES } from '../resources/patternLib';
 import type { Asset, ComicDoc, ID, Page } from '../model/types';
@@ -271,4 +271,31 @@ export async function renderPageSafe(
     console.warn(`Página ${index + 1}: no se pudo renderizar; se exporta en blanco`, err, culprits);
     return blankCanvas(doc, scale, bleed);
   }
+}
+
+/**
+ * Doble página: dibuja las dos páginas y las pega (la izquierda a la izquierda), con el sangrado solo por
+ * fuera (no en el lomo). Si una página falla, sale en blanco y se anota en `failures`, como en renderPageSafe.
+ */
+export async function renderSpreadSafe(
+  doc: ComicDoc,
+  pages: [number, number],
+  assets: Record<ID, Asset>,
+  scale: number,
+  bleed: number,
+  failures?: PageFailure[]
+): Promise<HTMLCanvasElement> {
+  const left = await renderPageSafe(doc, pages[0], assets, scale, bleed, failures);
+  const right = await renderPageSafe(doc, pages[1], assets, scale, bleed, failures);
+  const cut = spreadSlices(left.width, Math.round(bleed * scale));
+  const out = document.createElement('canvas');
+  out.width = cut.width;
+  out.height = left.height;
+  const ctx = out.getContext('2d');
+  if (!ctx) throw new TKError('err.canvas', 'No se pudo crear el lienzo de exportación');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(left, 0, 0, cut.srcW, left.height, cut.leftX, 0, cut.srcW, left.height);
+  ctx.drawImage(right, cut.rightSrcX, 0, cut.srcW, right.height, cut.rightX, 0, cut.srcW, right.height);
+  return out;
 }
