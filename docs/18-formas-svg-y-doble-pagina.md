@@ -28,16 +28,6 @@ El sangrado, si se activa, va solo por fuera (no en el lomo). Los objetos que cr
 
 Código: `spreadPages` / `spreadPlan` / `spreadSlices` en `model/layout.ts`, `renderSpreadSafe` en `io/render.ts`, opción `spread` en `io/exporters.ts`.
 
-## Inspector reorganizado
+## Inspector
 
-Todos los objetos empiezan con **Posición y tamaño** (X, Y, ancho, alto, giro). Después, por tipo, siempre en el mismo orden «qué es → cómo se ve»:
-
-| Objeto | Secciones |
-|---|---|
-| Viñeta | Forma · Relleno y borde · Capas |
-| Imagen | Imagen (voltear/editar) · Apariencia (opacidad, mezcla) · Filtros |
-| Globo | Texto · Tipografía (fuente, tamaño, alineación, negrita/cursiva/vertical, color, margen) · Forma · Relleno y borde · Cola · Encadenar |
-| Texto | Texto · Tipografía (+ rol) · Colores · Deformar |
-| Trama | Trama · Colores · Apariencia |
-
-Al final, **Distorsión** (cerrada por omisión). Las secciones recuerdan si estaban abiertas. El cuadro de texto y la tipografía, que antes estaban duplicados en globos y textos, son ahora `fields/TextEdit.svelte` y `fields/TypographyFields.svelte`.
+Se rediseñó en 0.19 como barras de iconos: ver [19 · Interfaz compacta](19-interfaz-compacta.md).

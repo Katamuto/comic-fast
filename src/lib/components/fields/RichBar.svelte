@@ -1,14 +1,19 @@
+<!--
+  Formato por partes del texto de un globo o cuadro de texto, en una barra compacta: negrita, cursiva, subrayado,
+  tachado, quitar formato, color y fuente. Se aplica a la selección del cuadro de texto (la recuerda aunque el foco
+  cambie); sin selección, a todo el texto. El borde se resalta cuando hay una selección.
+-->
 <script lang="ts">
-  /**
-   * Formato por partes del texto de un globo o cuadro de texto. Se aplica a la selección del cuadro
-   * de texto (la recuerda aunque el foco cambie); sin selección, a todo el texto.
-   */
   import { editor } from '../../model/store.svelte';
   import { t } from '../../i18n/index.svelte';
   import { fontFamilies } from '../../render/fonts.svelte';
   import { commonValue } from '../../render/richText';
   import type { BalloonObj, TextObj } from '../../model/types';
-  import ColorField from './ColorField.svelte';
+  import ColorChip from './ColorChip.svelte';
+  import IconBtn from './IconBtn.svelte';
+  import IconGroup from './IconGroup.svelte';
+  import MiniSelect from './MiniSelect.svelte';
+  import Ribbon from './Ribbon.svelte';
 
   let { o }: { o: BalloonObj | TextObj } = $props();
 
@@ -19,68 +24,34 @@
     return { from: 0, to: len, partial: false };
   });
   const val = <K extends 'bold' | 'italic' | 'underline' | 'strike' | 'color' | 'fontFamily'>(k: K) => commonValue(o.spans, o.text.length, o, range.from, range.to, k);
-
-  // El foco debe quedarse en el cuadro de texto: los botones no lo roban.
-  const keep = (e: Event) => e.preventDefault();
 </script>
 
-<div class="rich" role="group" aria-label={t('rich.title')}>
-  <div class="btns">
-    <button type="button" class:on={val('bold') === true} title={`${t('insp.bold')} (Ctrl+B)`} onmousedown={keep} onclick={() => editor.formatText({ toggle: 'bold' })}><b>B</b></button>
-    <button type="button" class:on={val('italic') === true} title={`${t('insp.italic')} (Ctrl+I)`} onmousedown={keep} onclick={() => editor.formatText({ toggle: 'italic' })}><i>I</i></button>
-    <button type="button" class:on={val('underline') === true} title={`${t('rich.underline')} (Ctrl+U)`} onmousedown={keep} onclick={() => editor.formatText({ toggle: 'underline' })}><u>U</u></button>
-    <button type="button" class:on={val('strike') === true} title={t('rich.strike')} onmousedown={keep} onclick={() => editor.formatText({ toggle: 'strike' })}><s>S</s></button>
-    <button type="button" title={t('rich.clear')} onmousedown={keep} onclick={() => editor.formatText({ clear: true })}>⌫</button>
-  </div>
-  <ColorField label={t('rich.color')} value={val('color') ?? o.color} onchange={(v) => editor.formatText({ set: { color: v } })} />
-  <label class="font">
-    <span>{t('insp.font')}</span>
-    <select value={val('fontFamily') ?? ''} onchange={(e) => editor.formatText({ set: { fontFamily: e.currentTarget.value || undefined } })}>
+<div class="rich" class:partial={range.partial} role="group" aria-label={t('rich.title')} title={range.partial ? t('rich.onSelection') : t('rich.onAll')}>
+  <Ribbon>
+    <IconGroup label={t('rich.title')}>
+      <IconBtn keepFocus glyph="B" style="b" title={`${t('insp.bold')} (Ctrl+B)`} active={val('bold') === true} onclick={() => editor.formatText({ toggle: 'bold' })} />
+      <IconBtn keepFocus glyph="I" style="i" title={`${t('insp.italic')} (Ctrl+I)`} active={val('italic') === true} onclick={() => editor.formatText({ toggle: 'italic' })} />
+      <IconBtn keepFocus glyph="U" style="u" title={`${t('rich.underline')} (Ctrl+U)`} active={val('underline') === true} onclick={() => editor.formatText({ toggle: 'underline' })} />
+      <IconBtn keepFocus glyph="S" style="s" title={t('rich.strike')} active={val('strike') === true} onclick={() => editor.formatText({ toggle: 'strike' })} />
+      <IconBtn keepFocus icon="eraser" title={t('rich.clear')} onclick={() => editor.formatText({ clear: true })} />
+    </IconGroup>
+    <ColorChip icon="textColor" title={t('rich.color')} alpha={false} value={val('color') ?? o.color} onchange={(v) => editor.formatText({ set: { color: v } })} />
+    <MiniSelect icon="type" title={t('insp.font')} min={5} value={val('fontFamily') ?? ''} onchange={(v) => editor.formatText({ set: { fontFamily: v || undefined } })}>
       <option value="">{val('fontFamily') === undefined ? t('rich.mixed') : ''}</option>
       {#each fontFamilies() as f}
         <option value={f}>{f}</option>
       {/each}
-    </select>
-  </label>
-  <p class="hint">{range.partial ? t('rich.onSelection') : t('rich.onAll')}</p>
+    </MiniSelect>
+  </Ribbon>
 </div>
 
 <style>
   .rich {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 0.4rem 0.5rem;
+    padding: calc(var(--d-gap) * 0.8);
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }
-  .btns {
-    display: flex;
-    gap: 0.3rem;
-  }
-  .btns button {
-    min-width: 2rem;
-    padding: 0.2rem 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 0.3077rem;
-    background: var(--panel-2);
-    color: var(--text);
-  }
-  .btns button.on {
-    background: var(--sel);
-    color: #fff;
-  }
-  .font {
-    display: grid;
-    grid-template-columns: 5rem 1fr;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.9231rem;
-    color: var(--muted);
-  }
-  .hint {
-    margin: 0;
-    font-size: 0.8462rem;
-    color: var(--muted);
+  .rich.partial {
+    border-color: var(--sel);
   }
 </style>

@@ -31,11 +31,11 @@ src/
       shell/      Marco de la app: MenuBar, Toolbar, StatusBar, MobileApp
       panels/     Paneles laterales: PageList, ResourcePanel(+Preview), Inspector(+InspSection), LayersPanel
       dialogs/    Ventanas modales (*Dialog), ImageEditor y DocBody
-      fields/     Campos reutilizables del inspector (número, color, rango, relleno, degradado, TextEdit, TypographyFields…)
+      fields/     Campos reutilizables del inspector (número, color, rango, relleno, degradado, TextEdit, TypographyFields, IconBtn, Ribbon, Mini*, ColorChip, FillRow…)
       ui/         Piezas genéricas: Dialog, Sheet, Splitter, SelectPopup, ContextMenu, Icon…
     app/         Estado y servicios de la aplicación (no del documento)
       actions.ts          Lista única de comandos: alimenta menús, atajos y barra
-      prefs.ts, config.ts, appearance, device, uiSizes, viewMode, collapse
+      prefs.ts, config.ts, appearance, density, device, uiSizes, viewMode, collapse
       downloads, notices, json.ts   Avisos y descargas en línea (JSON validado)
       fileDrop.ts, resourceDrag, imageEditor, contextMenu, assetFilter, quality
     io/          ARCHIVOS Y EXPORTACIÓN

@@ -820,5 +820,12 @@
   "shape.applied": "Contorno aplicado ({n} vértices)",
   "shape.sample": "¡Hola!",
   "export.spread": "Doble página (exportar las dos páginas juntas)",
-  "export.spreadWord": "doble"
+  "export.spreadWord": "doble",
+  "density.title": "Densidad de la interfaz",
+  "density.normal": "Normal",
+  "density.compact": "Compacta",
+  "density.minimal": "Mínima",
+  "act.view.densityNormal": "Interfaz: densidad normal",
+  "act.view.densityCompact": "Interfaz compacta",
+  "act.view.densityMinimal": "Interfaz mínima (pantallas pequeñas)"
 }

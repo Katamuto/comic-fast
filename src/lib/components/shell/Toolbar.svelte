@@ -75,12 +75,12 @@
 <style>
   .toolbar {
     flex: none;
-    width: 3.3846rem;
+    width: calc(var(--d-tool) + 0.9231rem);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.3077rem;
-    padding: 0.6154rem 0;
+    gap: calc(var(--d-gap) * 0.8);
+    padding: var(--d-pad) 0;
     overflow-y: auto;
     background: var(--panel);
     border-right: 1px solid var(--border);
@@ -88,8 +88,8 @@
   button {
     display: grid;
     place-items: center;
-    width: 2.4615rem;
-    height: 2.4615rem;
+    width: var(--d-tool);
+    height: var(--d-tool);
     padding: 0;
     background: none;
     border: 1px solid transparent;

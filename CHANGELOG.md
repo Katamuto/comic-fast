@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.19.0 — Interfaz compacta
+
+**Nuevo**
+- **Inspector de iconos:** barras de controles como las de un editor de texto (negrita, cursiva, alineación, color, fuente y tamaño en una línea; posición y tamaño en una sola barra; relleno, borde, mezcla, deslizadores con icono). El nombre de cada control está en su tooltip. Ver `docs/19-interfaz-compacta.md`.
+- **Densidad de la interfaz** (normal / compacta / mínima) para pantallas pequeñas: paneles, barras y controles más estrechos; botón en la barra de menús y entradas en Ver. Se sugiere sola la primera vez según el tamaño de la ventana.
+- Escala del texto de la interfaz hasta 80 %.
+
 ## 0.18.0 — Inspector, formas SVG y doble página
 
 **Nuevo**

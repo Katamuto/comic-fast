@@ -178,8 +178,8 @@
 <div
   class="app"
   bind:this={appEl}
-  style:--lw={uiSizes.left !== null ? `${uiSizes.left}px` : '13.5385rem'}
-  style:--rw={uiSizes.right !== null ? `${uiSizes.right}px` : '22.4615rem'}
+  style:--lw={uiSizes.left !== null ? `${uiSizes.left}px` : 'var(--d-lw)'}
+  style:--rw={uiSizes.right !== null ? `${uiSizes.right}px` : 'var(--d-rw)'}
 >
   <div class="menu" bind:clientHeight={menuH}><MenuBar /></div>
   <PageList />
@@ -254,7 +254,7 @@
   }
   .app {
     display: grid;
-    grid-template-columns: var(--lw, 13.5385rem) minmax(0, 1fr) var(--rw, 22.4615rem);
+    grid-template-columns: var(--lw, var(--d-lw)) minmax(0, 1fr) var(--rw, var(--d-rw));
     position: relative;
     grid-template-rows: auto minmax(0, 1fr) auto;
     height: 100vh;
@@ -272,10 +272,10 @@
     pointer-events: auto;
   }
   .sp-left {
-    left: var(--lw, 13.5385rem);
+    left: var(--lw, var(--d-lw));
   }
   .sp-right {
-    right: var(--rw, 22.4615rem);
+    right: var(--rw, var(--d-rw));
   }
   .menu,
   .status {

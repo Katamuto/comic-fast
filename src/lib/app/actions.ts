@@ -322,6 +322,9 @@ export const actions: Action[] = [
   },
   { id: 'view.textBigger', label: () => t('act.view.textBigger'), run: () => appearance.stepScale(1), enabled: () => appearance.canGrow },
   { id: 'view.textSmaller', label: () => t('act.view.textSmaller'), run: () => appearance.stepScale(-1), enabled: () => appearance.canShrink },
+  { id: 'view.densityNormal', label: () => t('act.view.densityNormal'), run: () => appearance.setDensity('normal'), checked: () => appearance.density === 'normal' },
+  { id: 'view.densityCompact', label: () => t('act.view.densityCompact'), run: () => appearance.setDensity('compact'), checked: () => appearance.density === 'compact' },
+  { id: 'view.densityMinimal', label: () => t('act.view.densityMinimal'), run: () => appearance.setDensity('minimal'), checked: () => appearance.density === 'minimal' },
   { id: 'view.textReset', label: () => t('act.view.textReset'), run: () => appearance.setScale(DEFAULT_SCALE), enabled: () => appearance.scale !== DEFAULT_SCALE },
 
   // Ayuda
@@ -398,7 +401,7 @@ export const menus: Menu[] = [
       'page.size.custom', 'page.layout'
     ]
   },
-  { label: 'menu.view', entries: ['view.styleMode', 'view.spread', '-', 'view.zoomIn', 'view.zoomOut', 'view.zoom100', 'view.fit', '-', 'view.grid', 'view.snap', 'view.gridSettings', '-', ...(isTauri ? [] : ['view.fullscreen']), 'view.theme', 'view.textBigger', 'view.textSmaller', 'view.textReset'] },
+  { label: 'menu.view', entries: ['view.styleMode', 'view.spread', '-', 'view.zoomIn', 'view.zoomOut', 'view.zoom100', 'view.fit', '-', 'view.grid', 'view.snap', 'view.gridSettings', '-', ...(isTauri ? [] : ['view.fullscreen']), 'view.theme', 'view.textBigger', 'view.textSmaller', 'view.textReset', '-', 'view.densityNormal', 'view.densityCompact', 'view.densityMinimal'] },
   { label: 'menu.help', entries: ['help.guide', 'help.welcome', '-', 'help.eula', 'help.about', ...(DONATE_URL ? ['-', 'help.donate'] : [])] }
 ];
 

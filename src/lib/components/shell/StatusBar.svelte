@@ -36,8 +36,8 @@
     display: flex;
     align-items: center;
     gap: 1.2308rem;
-    height: 1.8462rem;
-    padding: 0 0.7692rem;
+    height: var(--d-status);
+    padding: 0 var(--d-pad);
     font-size: 0.9231rem;
     color: var(--muted);
     background: var(--panel);
@@ -75,6 +75,11 @@
   .copy {
     font-size: 0.8462rem;
     opacity: 0.85;
+  }
+  /* Densidad mínima: la barra solo deja los mensajes. */
+  :global(:root[data-density='minimal']) .copy,
+  :global(:root[data-density='minimal']) .donate {
+    display: none;
   }
   /* En ventanas estrechas se oculta la leyenda de la barra (sigue en Acerca de). */
   @media (max-width: 70rem) {

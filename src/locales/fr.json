@@ -820,5 +820,12 @@
   "shape.applied": "Contour appliqué ({n} sommets)",
   "shape.sample": "Salut !",
   "export.spread": "Double page (exporter les deux pages ensemble)",
-  "export.spreadWord": "double"
+  "export.spreadWord": "double",
+  "density.title": "Densité de l’interface",
+  "density.normal": "Normale",
+  "density.compact": "Compacte",
+  "density.minimal": "Minimale",
+  "act.view.densityNormal": "Interface : densité normale",
+  "act.view.densityCompact": "Interface compacte",
+  "act.view.densityMinimal": "Interface minimale (petits écrans)"
 }

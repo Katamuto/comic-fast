@@ -21,7 +21,8 @@ Está pensado para alguien que ya programa (Python, C, GDScript) pero es nuevo e
 | [15 · Dibujar, tableta y plantillas](15-dibujo-y-plantillas.md) | Nuevo dibujo, bote/gota/dedo, puntas de pincel, presión de tableta, plantillas de proyecto | consulta |
 | [16 · Mapa del código](16-estructura.md) | Qué hay en cada carpeta y reglas de la casa | consulta |
 | [17 · Textos en CSV](17-textos-csv.md) | Exportar/importar textos para corregir o traducir fuera de la app | consulta |
-| [18 · Formas SVG, doble página e inspector](18-formas-svg-y-doble-pagina.md) | Contorno desde SVG, PNG de doble página y cómo se ordena el inspector | consulta |
+| [18 · Formas SVG y doble página](18-formas-svg-y-doble-pagina.md) | Contorno desde SVG y PNG de doble página | consulta |
+| [19 · Interfaz compacta](19-interfaz-compacta.md) | Inspector de iconos y densidad normal/compacta/mínima | consulta |
 | [12 · Móvil y vertical](12-movil-y-vertical.md) | Interfaz para teléfonos, gestos, pantalla completa/PWA y texto vertical | consulta |
 
 ## Ruta sugerida

@@ -5,16 +5,27 @@
  * interfaz están en rem, así que todo crece a la vez.
  */
 import { readPref, writePref } from './prefs';
+import { defaultDensity, nextDensity, parseDensity, type Density } from './density';
 
 export type Theme = 'light' | 'dark';
 
-/** Niveles de escala disponibles (el 2.º, 115 %, es el predeterminado). */
-export const UI_SCALES = [1, 1.15, 1.3, 1.5, 1.75] as const;
+/** Niveles de escala disponibles (115 % es el predeterminado; 80-90 % para pantallas pequeñas). */
+export const UI_SCALES = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75] as const;
 export const DEFAULT_SCALE = 1.15;
 
 function readScale(): number {
   const n = Number(readPref('uiScale'));
   return UI_SCALES.includes(n as (typeof UI_SCALES)[number]) ? n : DEFAULT_SCALE;
+}
+
+function readDensity(): Density {
+  const saved = parseDensity(readPref('density'));
+  if (saved) return saved;
+  try {
+    return defaultDensity(window.innerWidth, window.innerHeight);
+  } catch {
+    return 'normal';
+  }
 }
 
 function readTheme(): Theme | null {
@@ -34,6 +45,8 @@ class Appearance {
   /** null = seguir al sistema operativo. */
   theme = $state<Theme | null>(readTheme());
   scale = $state<number>(readScale());
+  /** Cuánto espacio ocupa la interfaz (paneles, barras, controles). Ver app/density.ts. */
+  density = $state<Density>(readDensity());
 
   get effectiveTheme(): Theme {
     return this.theme ?? systemTheme();
@@ -44,6 +57,8 @@ class Appearance {
     if (this.theme) root.dataset.theme = this.theme;
     else delete root.dataset.theme;
     root.style.setProperty('--ui', String(this.scale));
+    if (this.density === 'normal') delete root.dataset.density;
+    else root.dataset.density = this.density;
   }
 
   toggleTheme(): void {
@@ -56,6 +71,17 @@ class Appearance {
     this.scale = scale;
     writePref('uiScale', String(scale));
     this.apply();
+  }
+
+  setDensity(d: Density): void {
+    this.density = d;
+    writePref('density', d);
+    this.apply();
+  }
+
+  /** Normal → compacta → mínima → normal (botón de la barra de menús). */
+  cycleDensity(): void {
+    this.setDensity(nextDensity(this.density));
   }
 
   /** Sube (+1) o baja (−1) un nivel de la escala. */

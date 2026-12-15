@@ -820,5 +820,12 @@
   "shape.applied": "已应用轮廓（{n} 个顶点）",
   "shape.sample": "你好！",
   "export.spread": "跨页（将两页合并导出）",
-  "export.spreadWord": "跨页"
+  "export.spreadWord": "跨页",
+  "density.title": "界面密度",
+  "density.normal": "标准",
+  "density.compact": "紧凑",
+  "density.minimal": "最小",
+  "act.view.densityNormal": "界面：标准密度",
+  "act.view.densityCompact": "紧凑界面",
+  "act.view.densityMinimal": "最小界面（小屏幕）"
 }

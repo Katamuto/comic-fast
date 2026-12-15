@@ -820,5 +820,12 @@
   "shape.applied": "Outline applied ({n} vertices)",
   "shape.sample": "Hello!",
   "export.spread": "Double page (export both pages together)",
-  "export.spreadWord": "spread"
+  "export.spreadWord": "spread",
+  "density.title": "Interface density",
+  "density.normal": "Normal",
+  "density.compact": "Compact",
+  "density.minimal": "Minimal",
+  "act.view.densityNormal": "Interface: normal density",
+  "act.view.densityCompact": "Compact interface",
+  "act.view.densityMinimal": "Minimal interface (small screens)"
 }

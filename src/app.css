@@ -13,6 +13,15 @@
   --radius: 6px;
   /* Escala de la interfaz (1 = tamaño original). Se cambia desde el menú Ver. */
   --ui: 1.15;
+  /* Densidad de la interfaz (app/density.ts): normal por omisión; compact / minimal las redefinen más abajo. */
+  --d-lw: 13.5385rem; /* ancho del panel de páginas */
+  --d-rw: 22.4615rem; /* ancho del panel de recursos + inspector */
+  --d-menu: 2.3077rem; /* altura de la barra de menús */
+  --d-status: 1.8462rem; /* altura de la barra de estado */
+  --d-tool: 2.4615rem; /* botones de la barra de herramientas */
+  --d-ctl: 1.9rem; /* alto de los controles del inspector (iconos, campos) */
+  --d-gap: 0.4rem; /* separación entre controles del inspector */
+  --d-pad: 0.7692rem; /* margen interior de paneles */
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   /* 1rem = 13 px × escala. Todos los tamaños de la interfaz usan rem. */
   font-size: calc(13px * var(--ui));
@@ -137,4 +146,28 @@ input[type='color'] {
   border-radius: 6px;
   border: 2px solid transparent;
   background-clip: content-box;
+}
+
+/* Densidad compacta: paneles y barras más estrechos, controles más bajos. */
+:root[data-density='compact'] {
+  --d-lw: 10.5rem;
+  --d-rw: 18rem;
+  --d-menu: 1.95rem;
+  --d-status: 1.55rem;
+  --d-tool: 2.05rem;
+  --d-ctl: 1.65rem;
+  --d-gap: 0.25rem;
+  --d-pad: 0.5rem;
+}
+
+/* Densidad mínima: lo justo para trabajar en pantallas pequeñas. */
+:root[data-density='minimal'] {
+  --d-lw: 7.5rem;
+  --d-rw: 15rem;
+  --d-menu: 1.7rem;
+  --d-status: 1.35rem;
+  --d-tool: 1.85rem;
+  --d-ctl: 1.5rem;
+  --d-gap: 0.15rem;
+  --d-pad: 0.3rem;
 }

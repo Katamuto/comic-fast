@@ -820,5 +820,12 @@
   "shape.applied": "輪郭を適用しました（頂点 {n}）",
   "shape.sample": "こんにちは！",
   "export.spread": "見開き（2ページを1枚に書き出す）",
-  "export.spreadWord": "見開き"
+  "export.spreadWord": "見開き",
+  "density.title": "インターフェースの密度",
+  "density.normal": "標準",
+  "density.compact": "コンパクト",
+  "density.minimal": "最小",
+  "act.view.densityNormal": "インターフェース：標準",
+  "act.view.densityCompact": "コンパクトなインターフェース",
+  "act.view.densityMinimal": "最小のインターフェース（小さい画面向け）"
 }

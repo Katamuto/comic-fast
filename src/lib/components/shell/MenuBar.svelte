@@ -96,6 +96,9 @@
     <button type="button" class="tool" title={t('view.textBigger')} aria-label={t('view.textBigger')} disabled={!appearance.canGrow} onclick={() => appearance.stepScale(1)}>
       <span class="a-big">A</span>
     </button>
+    <button type="button" class="tool" title={`${t('density.title')}: ${t(`density.${appearance.density}`)}`} aria-label={t('density.title')} onclick={() => appearance.cycleDensity()}>
+      <Icon name={appearance.density === 'normal' ? 'densityN' : appearance.density === 'compact' ? 'densityC' : 'densityM'} size={17} />
+    </button>
     <button
       type="button"
       class="tool"
@@ -229,7 +232,7 @@
   .menubar {
     display: flex;
     align-items: stretch;
-    height: 2.3077rem;
+    height: var(--d-menu);
     background: var(--panel);
     border-bottom: 1px solid var(--border);
     padding: 0 0.3077rem;
@@ -238,7 +241,7 @@
   }
   .logo {
     align-self: center;
-    height: 1.6923rem;
+    height: calc(var(--d-menu) * 0.73);
     margin: 0 0.7692rem 0 0.4615rem;
     pointer-events: none;
   }
@@ -247,7 +250,7 @@
   }
   .top {
     height: 100%;
-    padding: 0 0.7692rem;
+    padding: 0 var(--d-pad);
     background: none;
     border: none;
     border-radius: 0.3077rem;
@@ -266,7 +269,7 @@
     display: grid;
     place-items: center;
     min-width: 2.1538rem;
-    height: 1.8462rem;
+    height: calc(var(--d-menu) - 0.46rem);
     padding: 0 0.3846rem;
     background: none;
     border: 1px solid transparent;

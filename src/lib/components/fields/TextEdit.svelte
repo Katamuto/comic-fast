@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { editor } from '../../model/store.svelte';
-  import { t, i18n } from '../../i18n/index.svelte';
+  import { i18n, t } from '../../i18n/index.svelte';
   import type { BalloonObj, TextObj } from '../../model/types';
   import RichBar from './RichBar.svelte';
 
@@ -29,38 +29,32 @@
   }
 </script>
 
-<label class="block">
-  <span>{t('insp.text')}</span>
-  <textarea
-    rows="3"
-    spellcheck="true"
-    lang={editor.doc.textLang || i18n.lang}
-    autocorrect="on"
-    autocapitalize="sentences"
-    value={o.text}
-    oninput={(e) => {
-      set({ text: e.currentTarget.value }, 'text');
-      trackSel(e.currentTarget);
-    }}
-    onselect={(e) => trackSel(e.currentTarget)}
-    onkeyup={(e) => trackSel(e.currentTarget)}
-    onmouseup={(e) => trackSel(e.currentTarget)}
-    onkeydown={richKey}
-  ></textarea>
-</label>
+<textarea
+  rows="2"
+  placeholder={t('insp.text')}
+  aria-label={t('insp.text')}
+  spellcheck="true"
+  lang={editor.doc.textLang || i18n.lang}
+  autocorrect="on"
+  autocapitalize="sentences"
+  value={o.text}
+  oninput={(e) => {
+    set({ text: e.currentTarget.value }, 'text');
+    trackSel(e.currentTarget);
+  }}
+  onselect={(e) => trackSel(e.currentTarget)}
+  onkeyup={(e) => trackSel(e.currentTarget)}
+  onmouseup={(e) => trackSel(e.currentTarget)}
+  onkeydown={richKey}
+></textarea>
 <RichBar {o} />
 
 <style>
-  .block {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 0.9231rem;
-    color: var(--muted);
-  }
   textarea {
     color: var(--text);
     width: 100%;
+    box-sizing: border-box;
     resize: vertical;
+    min-height: 2.6rem;
   }
 </style>

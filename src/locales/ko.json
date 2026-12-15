@@ -820,5 +820,12 @@
   "shape.applied": "윤곽을 적용했습니다(꼭짓점 {n}개)",
   "shape.sample": "안녕!",
   "export.spread": "펼침면(두 페이지를 한 장으로 내보내기)",
-  "export.spreadWord": "펼침"
+  "export.spreadWord": "펼침",
+  "density.title": "인터페이스 밀도",
+  "density.normal": "보통",
+  "density.compact": "간결",
+  "density.minimal": "최소",
+  "act.view.densityNormal": "인터페이스: 보통 밀도",
+  "act.view.densityCompact": "간결한 인터페이스",
+  "act.view.densityMinimal": "최소 인터페이스(작은 화면)"
 }
